@@ -5,8 +5,8 @@ Outpost Of %v	%v 的前哨站	template
 The spell %v has fizzled.	法術 %v 施法失敗。	template
 %v can not enter the city of %v	%v 無法進入城市 %v	template
 AI thinking %v...	AI 思考中 %v...	template
-You have found %v %v.	你發現了 %v %v。	template
-You have found %v %v. Scouts have spotted %v within the %v. Do you wish to enter?	你發現了 %v %v。偵察兵在 %v 內發現了 %v。你要進入嗎？	template
+You have found %v %v.	你發現了 %v%v。	template
+You have found %v %v. Scouts have spotted %v within the %v. Do you wish to enter?	你發現了 %v%v。偵察兵在 %v 內發現了 %v。你要進入嗎？	template
 %v Tranquility spell has caused %v's %v spell to fizzle.	%v 的寧靜法術使 %v 的 %v 法術施法失敗。	template
 The selected units cannot planar travel at this location.	所選部隊無法在此位置進行位面位移。	template
 Moves:%v	移動:%v	template
