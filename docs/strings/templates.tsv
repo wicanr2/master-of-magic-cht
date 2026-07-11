@@ -99,7 +99,7 @@ This city already has a %v cast on it	這座城市已施加了 %v	template
 Farmers %d	農民 %d	template
 Workers %d	工人 %d	template
 Rebels %d	叛民 %d	template
-Are you sure you want to sell back the %v for %v gold?	確定要以 %v 金幣出售 %v 嗎？	template
+Are you sure you want to sell back the %v for %v gold?	確定要賣回 %v 換取 %v 金幣嗎？	template
 Do you wish to spend %v by purchasing a %v?	確定花費 %v 金幣購買 %v 嗎？	template
 Do you wish to turn off the %v spell?	確定要取消 %v 法術嗎？	template
 %v's Fortress	%v 的要塞	template

@@ -474,3 +474,6 @@ To select Node Mastery you need: 1 pick in Chaos Magic, 1 pick in Nature Magic, 
 To select Runemaster you need: 2 picks in any 3 Realms of Magic	選擇符文大師需要:任三個魔法領域各 2 點	Retort依存說明
 To select Sage Master you need: 1 pick in any 2 Realms of Magic	選擇智慧大師需要:任兩個魔法領域各 1 點	Retort依存說明
 To select Sorcery Mastery you need: 4 picks in Sorcery Magic	選擇魔法精通需要:巫術魔法 4 點	Retort依存說明
+Cannot build cities on water.	無法在水上建立城市。	勘查
+NO EVENTS THIS MONTH	本月無事件	事件卷軸
+Some units do not have enough food and will die unless you allocate more farmers in a city. Do you wish to allow them to die?	有些單位食物不足,除非你在城市中安排更多農民,否則牠們將餓死。你要讓牠們餓死嗎?	糧食警告
