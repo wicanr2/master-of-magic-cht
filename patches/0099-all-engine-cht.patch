@@ -446,7 +446,7 @@ index 7675f86..13483bc 100644
          })
      }
 diff --git a/game/magic/cityview/city-screen.go b/game/magic/cityview/city-screen.go
-index 199e9f0..ff677e2 100644
+index 199e9f0..4a555cf 100644
 --- a/game/magic/cityview/city-screen.go
 +++ b/game/magic/cityview/city-screen.go
 @@ -612,7 +612,7 @@ func (cityScreen *CityScreen) CreateCitizenIcons(offset1 int, offset2 int, setup
@@ -554,12 +554,15 @@ index 199e9f0..ff677e2 100644
  
              yPos := infoY + (infoTopMargin + fonts.HelpTitleFont.Height() + 1)
              xPos := (infoX + infoLeftMargin)
-@@ -1892,7 +1895,7 @@ func (cityScreen *CityScreen) MakeResourceDialog(title string, smallIcon *ebiten
+@@ -1890,9 +1893,9 @@ func (cityScreen *CityScreen) MakeResourceDialog(title string, smallIcon *ebiten
  
-                 text := usage.Name
+                 x, y := options.GeoM.Apply(widestResources + float64(5), 0)
+ 
+-                text := usage.Name
++                text := font.TranslateFormat(usage.Name)
                  if usage.Replaced {
 -                    text = fmt.Sprintf("%v (Replaced)", usage.Name)
-+                    text = fmt.Sprintf(font.TranslateFormat("%v (Replaced)"), usage.Name)
++                    text = fmt.Sprintf(font.TranslateFormat("%v (Replaced)"), text)
                  }
                  text += fmt.Sprintf(" (%v)", usage.Count)
                  fonts.HelpFont.PrintOptions(window, x, y, font.FontOptions{Options: &options, Scale: scale.ScaleAmount}, text)

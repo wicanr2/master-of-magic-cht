@@ -477,3 +477,10 @@ To select Sorcery Mastery you need: 4 picks in Sorcery Magic	選擇魔法精通�
 Cannot build cities on water.	無法在水上建立城市。	勘查
 NO EVENTS THIS MONTH	本月無事件	事件卷軸
 Some units do not have enough food and will die unless you allocate more farmers in a city. Do you wish to allow them to die?	有些單位食物不足,除非你在城市中安排更多農民,否則牠們將餓死。你要讓牠們餓死嗎?	糧食警告
+Workers	工人	城市資源明細
+Farmers	農民	城市資源明細
+Terrain	地形	城市資源明細
+Taxes	稅收	城市資源明細
+Minerals	礦產	城市資源明細
+Townsfolk	市民	城市資源明細
+Fortress	堡壘	城市資源明細
