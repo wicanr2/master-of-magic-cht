@@ -1,57 +1,81 @@
-# 魔法大帝 繁體中文化 — Master of Magic (CHT)
+# 魔法大帝 Master of Magic
 
-> **十一位巫師,只有一個王座。**
->
-> 世界由兩重位面交疊而生:光明的 Arcanus,與幽暗的 Myrror。十一位異界法師同時降臨,胸中燃著同一個野心——成為凌駕一切魔法的唯一存在:**魔法大帝**。
->
-> 喚醒自然的蓊鬱生機,駕馭秘術的詭譎幻象?引爆混沌的烈焰,統御死亡的亡靈大軍,還是高舉生命的聖光?五色法書任你翻閱,但魔力有限——每一點法力都是抉擇,每一個回合都是賭注。
->
-> 從一座孤城起家。召喚巨龍與惡魔,研發足以撼動大陸的禁咒,派英雄深入巢穴奪取神器,在棋盤戰場上以一道落雷逆轉整場戰局。當敵對巫師的高塔在地平線升起,戰爭就不再只是法術的較量,而是**意志與意志的對決**。
->
-> 最終,只有一人能詠唱出「至高掌控」之咒,讓所有位面在他名下俯首。**那個人,會是你嗎?**
->
-> 三十年前的奇幻 4X 神作,如今——**翻開法典,字字繁中。**
+本專案為 [Master of Magic 重製引擎](https://github.com/kazzmir/master-of-magic) 加入四語介面、分頁說明和可切換的 HD 畫面。玩家需自備合法的原版遊戲資料。儲存庫提供引擎補丁、譯表與字型，不含原版遊戲檔。
 
-<p align="center">
-  <a href="https://youtu.be/bXf6jDos0ms">
-    <img src="https://img.youtube.com/vi/bXf6jDos0ms/hqdefault.jpg" alt="魔法大帝 繁體中文化 推廣影片" width="480"><br>
-    ▶ 觀看推廣影片(60 秒)
-  </a>
-</p>
+[安裝說明](docs/RELEASE-NOTES.md#怎麼安裝) · [平板操作](docs/porting-difficulty.md#平板測試版) · [操作規格](CONTEXT.md) · [待修清單](docs/worklist.md) · [工作紀錄](WORKLOG.md)
 
-那是 1994 年。SimTex 剛靠前一年的《Master of Orion》(銀河霸主) 在 4X 圈打響名號,轉頭就端出這款奇幻版的——
-有人直接把它形容成「奇幻版的文明帝國 (Civilization)」。兩個位面、十四本魔法書、上百種法術與單位,
-整套規則密得像一本原文教科書。而台灣玩家面對的,是一片全英文的羊皮紙介面,加上一本厚厚的英文手冊。
+## 遊戲中切換語言
 
-![Master of Magic 標題畫面:哥德花體標題下,主選單「快速開始 / 繼續遊戲 / 讀取進度 / 新遊戲 / 離開遊戲」全中文](docs/img/playtest-mainmenu-1.60.png)
+點上方工具列的語言名稱，或按 **F11** 依序切換。即使說明卷軸開著，也能直接換語言。按 Esc 或點選單外可收起選單。程式會記住上次選擇。
 
-那個年代沒有 GameFAQ、沒有 Discord、沒有維基。你研究一條 nightshade 結界要花多久、Myrror 那面該先打哪、
-神器附魔怎麼疊——這些大多得自己土法煉鋼,或等巴哈姆特往日遊戲板上某位前輩把英文 wiki 翻一翻貼上來。
-華文圈關於這款遊戲的深度文字,幾乎都是事後的玩家回憶與自譯攻略,而非當年的一手雜誌評論。
+| 繁體中文 | 简体中文 |
+| --- | --- |
+| ![繁體中文的新遊戲設定與難度說明](docs/img/difficulty-zh-TW.png) | ![简体中文的新游戏设置与难度说明](docs/img/difficulty-zh-CN.png) |
+| 用工具列或 F11 切換語言，無須重啟。 | 使用工具栏或按 F11 切换语言，无需重启。 |
+| **日本語** | **English** |
+| ![日本語のゲーム設定と難易度の説明](docs/img/difficulty-ja.png) | ![Game settings and difficulty help in English](docs/img/difficulty-en.png) |
+| ツールバーまたは F11 キーで、プレイ中に言語を切り替えられます。 | Use the toolbar or press F11 to switch languages during play. |
 
-值得一提的是它的口碑曲線。初版其實 bug 多、AI 差,被英文媒體電過;但官方一路 patch 到 1.31(1995 年 3 月),
-把問題補得差不多,遊戲才翻身成奇幻 4X 的標竿——「4X」這個詞的發明者 Alan Emrich,
-在 2001 年把它放上自己「史上最佳遊戲」名單的第一位;Eurogamer 在 2012 年回顧時下的結論是:
-至今仍沒有任何奇幻 4X 超越它。
+四張圖取自同一次 Linux 遊戲執行，使用 CP 1.60 資料。從主選單進入新遊戲，右鍵點難度後按 F11，保留相同選項與開啟的卷軸。簡中仍在校對，日文涵蓋部分畫面，缺譯時優先顯示英文。英文模式沿用原版介面文字，新增提示另附英文。
 
-三十年過去,這款沒人完整漢化的策略神作,現在從頭到尾都說中文了:十四本魔法書、上百種法術與單位、
-建築、城內百科、隨機事件、外交辭令、巫師與英雄的名字——**主要互動畫面全面中文化,可實際遊玩**。
-每一批改動都用 AppImage 在 headless 下逐畫面截圖驗證,沒有「編譯過就算數」的僥倖。
+譯表分為[繁中](docs/strings/zh-TW/)、[簡中](docs/strings/zh-CN/)、[日文](docs/strings/ja/)和[英文](docs/strings/en/)。繁中也會載入[共用目錄](docs/strings/)頂層的既有譯表。
 
-![戰略地圖主畫面:頂列選單(遊戲/法術/軍隊/城市/魔法/資訊/位面)、右側 HUD(完成/巡邏/等待/建造)、城市命名對話全中文](docs/img/final-overworld-1.60.png)
+| 語言選單 | 日文地圖大小提示 |
+| --- | --- |
+| ![遊戲內四語選單](docs/img/toolbar-languages.png) | ![日文地圖大小提示](docs/img/hover-land-ja.png) |
 
-這次不像《銀河霸主》(Master of Orion / 1oom) 那樣改 C 引擎。我們站在 kazzmir 用 **Go + Ebiten** 重製的引擎上——
-它直接讀原版 `.lbx` 執行,不是模擬器,是把遊戲邏輯乾淨重寫的重製版。選它有一個很實際的理由:**跨平台**。
-而且全程**不修改、不散布任何版權檔案**,只散布譯文表 + 引擎 patch + 字型子集。
+## 桌面操作
 
-當年華文電玩圈怎麼看這款遊戲、它的譯名到底叫什麼、為什麼這麼多年沒有中文版——
-這段考古整理在 [`docs/history-chinese-reception.md`](docs/history-chinese-reception.md)。
+**滑鼠停一下就能看重點。** 在新遊戲設定、兵種的五項數值或高等精靈選項上停留，會顯示一到兩行提示。移開就收起。右鍵可看完整說明，長文用滾輪或頁碼兩側翻頁，左鍵點其他位置關閉。
 
----
+| 停留查看用途 | 右鍵查看細節 |
+| --- | --- |
+| ![兵種防禦值和簡短提示](docs/img/hover-armor.png) | ![防禦數值的詳細說明卷軸](docs/img/detail-armor.png) |
+
+### 切換原圖與 HD
+
+點上方工具列的 **HD: OFF** 開啟強化，再點 **HD: ON** 回到原圖。每次啟動預設使用原圖。HD 使用 xBR 將支援的單位、地形、背景與圖示放大三倍，平滑斜線與輪廓。字型、畫面比例與 CRT 各自獨立。直接繪製的圖層仍保留原樣。
+
+| 原圖 | HD |
+| --- | --- |
+| [![原圖與難度提示](docs/img/setup-original.png)](docs/img/setup-original.png) | [![HD 與難度提示](docs/img/setup-hd.png)](docs/img/setup-hd.png) |
+
+| 大地圖原圖 | 大地圖 HD |
+| --- | --- |
+| ![原版地形](docs/img/terrain-original.png) | ![強化後的森林和山脈](docs/img/terrain-hd.png) |
+
+| 劍士原圖 | 劍士 HD |
+| --- | --- |
+| ![劍士兵種資料頁原圖](docs/img/unit-original.png) | ![同一隊劍士開啟 HD](docs/img/unit-hd.png) |
+
+在兵種資料頁切換 HD，可比較頭盔、盾牌和腳下的草地。巡邏中的灰階單位也會套用強化。召喚出土等需要裁切的過渡畫面仍沿用原圖。
+
+| 戰場原圖 | 戰場 HD |
+| --- | --- |
+| ![原版戰場](docs/img/battle-original.png) | ![強化後的戰場](docs/img/battle-hd.png) |
+
+桌面截圖使用 Linux 與 CP 1.60 資料，比例為 16:10，CRT 關閉。遊戲視窗為 1280 × 848。戰場兩圖來自引擎戰鬥測試場景，取自同一幀，大小為 960 × 600。點圖可看原尺寸。
+
+本機完整版 v.0.2.2-20261229 已包含單位 HD。[新版推廣片分鏡](docs/promo-video-plan.md)收錄劍士和戰場近景。macOS 套件以 12.0 為最低版本，未經公證或真機驗證。含原版資料的完整包與新版推廣片只供本機使用。[早期繁中版影片](https://youtu.be/bXf6jDos0ms)展示的是舊介面。
+
+## 平板測試版
+
+Android 提供離線 APK，iPad 使用瀏覽器版。橫向遊玩時，點按選取，按住約 0.7 秒再放開可查說明。右上角的 ↵ 可確認預設名稱。含遊戲資料的版本只供本機使用。
+
+| 長按開啟說明 | 讀檔後的大地圖 |
+| --- | --- |
+| ![日文難度說明](docs/img/tablet-help.png) | ![日文存檔讀回](docs/img/tablet-restored.png) |
+
+平板截圖取自 v.0.2.1-20261228 的 Linux WebKit 觸控模擬。Android 15 模擬器曾無回應，Android 和 iPad 真機仍待驗證。詳見[平板操作與建置](docs/porting-difficulty.md#平板測試版)。
+
+[操作規格與測試](CONTEXT.md) · [字型授權](assets/Noto-OFL.txt) · [華文遊戲史料](docs/history-chinese-reception.md)
+
+<details>
+<summary>早期繁中版畫面、功能與技術說明</summary>
 
 ## 中文化成果
 
-到目前為止,譯文表累積 **3,200+ 條**(13 個 `docs/strings/*.tsv`),涵蓋:
+早期繁中版的譯文表累積 **3,200+ 條**(13 個 `docs/strings/*.tsv`),涵蓋:
 
 | 範圍 | 量 | 說明 |
 |---|---|---|
@@ -99,7 +123,7 @@ Ebiten 原生支援 Windows / macOS / Linux / Android / iOS / Web,而且上游**
 
 ---
 
-## 現在到哪了
+## 繁中版功能與發行紀錄
 
 ### 已完成
 
@@ -158,7 +182,7 @@ Ebiten 原生支援 Windows / macOS / Linux / Android / iOS / Web,而且上游**
 [`docs/classic-rules-plan.md`](docs/classic-rules-plan.md)。
 
 **三平台打包 + 公開 Release**
-Linux AppImage / Windows / macOS(arm64,GitHub Actions)都已建好最新版。
+早期繁中版提供 Linux AppImage、Windows 和 macOS arm64 套件。
 [GitHub Release v0.1](https://github.com/wicanr2/master-of-magic-cht/releases) 提供三平台的 **data-free** 安裝包
 (不含版權遊戲檔,玩家自備),白話版說明見 [`docs/RELEASE-NOTES.md`](docs/RELEASE-NOTES.md)。
 
@@ -166,7 +190,7 @@ Linux AppImage / Windows / macOS(arm64,GitHub Actions)都已建好最新版。
 
 - **次要邊角**:極少數動態列舉引數、純數值 tooltip,以及城市名池外的玩家自訂名(本就保留原文)。
 - **剩餘設定**:Event Music、Expanding Help 兩項原版設定未做(低價值)。
-- **跨平台延伸**:Web WASM / Android,順序與理由見 `docs/porting-difficulty.md`。
+- 平板測試版仍需在 Android 與 iPad 真機核對操作和存檔。
 
 ---
 
@@ -219,14 +243,16 @@ Linux AppImage / Windows / macOS(arm64,GitHub Actions)都已建好最新版。
 
 ---
 
-## 這份 repo 放什麼 / 不放什麼
+</details>
+
+## 儲存庫內容
 
 patch-only。本 repo **不 vendor 引擎本體、不散布任何版權遊戲檔**,玩家自備正版資料即可套用。
 
 | 放 | 不放(版權,列入 `.gitignore`) |
 |---|---|
 | 計畫 `PLAN.md`、術語 `CONTEXT.md`、決策 `docs/adr/` | 原版遊戲檔(`.lbx` / `.exe` / 手冊) |
-| 英文 → 繁中譯文表 `docs/strings/*.tsv` | 引擎本體(由 `scripts/fetch-engine.sh` 取得) |
+| 四語譯表 `docs/strings/` | 引擎本體(由 `scripts/fetch-engine.sh` 取得) |
 | CJK 渲染 patch、字型烘製腳本、prototype | 解壓出的任何版權資產 |
 
 譯文表是本專案的衍生資產,版權 LBX 分毫未動。
@@ -238,7 +264,7 @@ patch-only。本 repo **不 vendor 引擎本體、不散布任何版權遊戲檔
 | 文件 | 內容 |
 |---|---|
 | [`PLAN.md`](PLAN.md) | 單一真實計畫來源,階段規劃與進度回填 |
-| [`docs/strings/`](docs/strings/) | 13 個英文 → 繁中譯文表(3,200+ 條,英文原文即 key) |
+| [`docs/strings/`](docs/strings/) | 繁中基礎譯表與各語言目錄中的介面、短提示及卷軸說明 |
 | [`docs/worklist.md`](docs/worklist.md) | 玩家實測回報的未翻項追蹤與修正紀錄 |
 | [`docs/RELEASE-NOTES.md`](docs/RELEASE-NOTES.md) | 版本說明(白話:修了什麼、補了哪些設定、怎麼安裝) |
 | [`docs/classic-rules-plan.md`](docs/classic-rules-plan.md) | 重現經典:10 個玩法 issue 處理 + 原版 18 項設定狀態(逐項根因/oracle/測試) |

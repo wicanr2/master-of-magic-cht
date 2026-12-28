@@ -1,0 +1,38 @@
+source	zh	note
+Fullscreen	全螢幕	UI
+Windowed	視窗	UI
+Language	語言	UI
+Game Options	遊戲設定	UI
+Difficulty	難度	UI
+Opponents	對手	UI
+Land Size	地圖大小	UI
+Magic	魔法	UI
+Ok	確定	UI
+Cancel	取消	UI
+LAND SIZE	地圖大小	UI
+Rules: Remake	規則:重製原版	UI
+Rules: Classic	規則:經典強化	UI
+CRT: Off	CRT 質感:關	UI
+CRT: On	CRT 質感:開	UI
+help.detail	詳細資料	UI
+help.summary.elves	高等精靈每位市民產生 1/2 法力。城市成長慢，擅長遠程攻擊。	UI
+help.setup.difficulty	難度影響巢穴和魔法節點的守軍。以困難為基準，各級配置守軍時可用的點數如下。\n入門 25%、簡單 50%、普通 75%\n困難 100%、極難 125%、不可能 150%	UI
+help.setup.opponents	選擇一到四位電腦巫師作為對手。	UI
+help.setup.land	決定每個位面的地圖大小。\n小 50 x 50 格\n中 100 x 100 格\n大 200 x 150 格	UI
+help.setup.magic	魔法節點每覆蓋一格，產生的法力如下。\n微弱 0.5、普通 1、強大 1.5。	UI
+help.stat.melee	每個圖示代表一點近戰攻擊力。近戰時，每名士兵的攻擊力越高，命中敵人的機會就越多。	UI
+help.stat.range	每個圖示代表每名士兵的一點遠程攻擊力。數值越高，遠程攻擊越強，射程不變。	UI
+help.stat.armor	每面盾牌代表一點護甲。盾牌越多，士兵就有越多機會擋下攻擊。	UI
+help.stat.resistance	每個十字代表一點抗性。抗性越高，越容易抵抗需要檢定抗性的法術和特殊攻擊。	UI
+help.stat.hits	每顆心代表一點生命。暗色的心表示已受的傷害。每名士兵的生命降到零時就會死亡。	UI
+Damage: %v	傷害: %v	UI
+tip.setup.difficulty	決定巢穴和魔法節點的守軍強度。	UI
+tip.setup.opponents	決定對手巫師的人數。	UI
+tip.setup.land	決定每個位面的地圖大小。	UI
+tip.setup.magic	決定魔法節點每格產生的魔力。	UI
+tip.stat.melee	近戰越強，命中機會越多。	UI
+tip.stat.range	遠程攻擊的威力，與射程無關。	UI
+tip.stat.armor	防禦越高，擋下攻擊的機會越多。	UI
+tip.stat.resistance	抗性越高，越容易抵抗法術。	UI
+tip.stat.hits	每名士兵的生命值，暗色代表受傷。	UI
+tip.elves	市民能產生魔力，人口成長較慢。	UI

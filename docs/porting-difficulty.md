@@ -1,5 +1,20 @@
 # 跨平台移植難度評估 (Android / macOS / Windows)
 
+## 平板測試版
+
+- Android 以 WebView 載入 APK 內的網頁與遊戲資料，不需連接遊戲伺服器。套件使用本機測試簽章。移除程式前請留意，清除應用程式資料也會刪除存檔。
+- iPad 使用 Safari。將 Tablet-Web ZIP 解壓縮到私人區域網路中受信任的靜態網站目錄，再用 iPad 開啟該網址。只提供解壓後的目錄，勿開放至網際網路。直接從「檔案」點 HTML 無法載入 WebAssembly。沒有產生或簽署 IPA。
+- 橫向操作。短按選取，長按約 0.7 秒後放開查說明，按頁碼兩側翻頁。右上角按鍵可取消、退格、確認。語言和八個存檔欄位依網站來源保存在瀏覽器。換主機、連接埠、瀏覽器或清除網站資料會影響存檔存取。請勿在私密瀏覽模式保存重要進度。
+- 測試使用 Linux 上的瀏覽器引擎。平板實機、虛擬鍵盤輸入自訂名稱、長局記憶體和背景恢復仍待驗證。
+
+### 本機建置
+
+容器將已套用補丁的引擎掛到 `/engine`，CP 1.60 唯讀掛到 `/data`，可寫建置目錄掛到 `/build`，本專案掛到 `/repo`。在 Go 容器執行 `bash /repo/scripts/build-tablet.sh "$V" /engine /data /build`。環境變數 `V` 為完整版本字串。再於 Android 容器的 `/build` 執行 `bash /repo/scripts/tablet/android.sh "$V"`。使用 Android SDK 35 與 build-tools 36.1.0。只保留本機測試金鑰，勿將工作目錄整包交付。
+
+桌面與網頁組裝腳本為 [package-local.py](../scripts/package-local.py)。在含已編譯執行檔的工作目錄內呼叫，需有同層的 `../engine/LICENSE`、唯讀 `/w/game160` 及已建立的 `/out/$V/full-local` 與 `patch` 目錄。`python3 /repo/scripts/package-local.py "$V" web` 只收錄網頁執行所需檔案與說明。其他目標有 `windows`、`darwin-arm64`、`darwin-amd64`、`linux` 和 `patch`。Linux 目標建立 AppDir，再以 appimagetool 封裝。macOS 的 Ebitengine 視窗層需要 CGO 和 macOS SDK。
+
+## 早期可行性評估
+
 日期:2026-06-21。結論先講:**維持 Go + Ebiten,不需要重寫成 C++**。
 
 引擎 kazzmir/master-of-magic 用 Go + Ebiten,Ebiten 原生支援 Windows / macOS / Linux /

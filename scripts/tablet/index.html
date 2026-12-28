@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=contain">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Master of Magic</title>
+<style>
+body{background:#10151d;color:#ffe4ad;font:18px system-ui,sans-serif;margin:0;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{touch-action:none}
+#start{position:fixed;inset:0;z-index:8;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse,#19344a,#0b101a)}
+h1{font:clamp(28px,6vw,58px) Georgia,serif;margin:0}
+button{color:white;font:inherit;background:#005c80;border:0;border-radius:4px;padding:8px 18px;touch-action:manipulation}
+button:disabled{opacity:.65}
+#keys{position:fixed;right:1%;top:0;z-index:6;font-size:15px}
+#keys button{padding:4px 10px;background:#303d50}
+</style>
+<div id="start"><h1>Master of Magic</h1><p>點按選取　長按查看說明　橫向遊玩</p><button id="play" disabled>載入中…</button></div>
+<div id="keys" hidden><button data-code="Escape">Esc</button> <button data-code="Backspace">⌫</button> <button data-code="Enter">↵</button></div>
+<script src="wasm_exec.js"></script>
+<script src="tablet.js"></script>
+</html>

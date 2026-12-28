@@ -1,0 +1,180 @@
+source	zh	note
+Recruit	新兵	UI
+Regular	正規兵	UI
+Veteran	熟練兵	UI
+Elite	精鋭兵	UI
+Ultra Elite	超精鋭兵	UI
+Champion	勇者	UI
+Hero	英雄	UI
+Myrmidon	勇士	UI
+Captain	隊長	UI
+Commander	司令官	UI
+Lord	領主	UI
+Grand Lord	大領主	UI
+Super Hero	大英雄	UI
+Demigod	半神	UI
+%v (%v ep)	%v (経験値 %v)	template
+Fullscreen	フルスクリーン	UI
+Windowed	ウィンドウ	UI
+Language	言語	UI
+New Game	ニューゲーム	UI
+Quick Start	すぐに開始	UI
+Continue	続きから	UI
+Load	ロード	UI
+Quit to Dos	終了	UI
+Game Options	ゲーム設定	UI
+Difficulty	難易度	UI
+Opponents	対戦相手	UI
+Land Size	マップサイズ	UI
+Magic	魔法	UI
+Ok	決定	UI
+Cancel	キャンセル	UI
+Intro	入門	UI
+Easy	初級	UI
+Average	中級	UI
+Hard	上級	UI
+Extreme	超上級	UI
+Impossible	最高難度	UI
+One	一	UI
+Two	二	UI
+Three	三	UI
+Four	四	UI
+Small	小	UI
+Medium	中	UI
+Large	大	UI
+Weak	弱	UI
+Normal	標準	UI
+Powerful	強	UI
+DIFFICULTY LEVEL	難易度	UI
+OPPONENTS	対戦相手の数	UI
+LAND SIZE	マップサイズ	UI
+MAGIC INTENSITY	魔力の強さ	UI
+MELEE	近接攻撃	UI
+RANGE	遠隔攻撃	UI
+ARMOR	防御力	UI
+RESISTANCE	抵抗力	UI
+HITS	体力	UI
+Melee	近接	UI
+Range	遠隔	UI
+Armor	防御	UI
+Resist	抵抗	UI
+Hits	体力	UI
+Rules: Remake	ルール:通常	UI
+Rules: Classic	ルール:強化	UI
+CRT: Off	CRT:オフ	UI
+CRT: On	CRT:オン	UI
+%v: On	%v:オン	UI
+%v: Off	%v:オフ	UI
+Spell Book Ordering: By Color	呪文書:色順	UI
+Spell Book Ordering: By Category	呪文書:種類順	UI
+Strategic Combat Only	自動戦闘	UI
+Sound Effects	効果音	UI
+Background Music	背景音楽	UI
+Random Events	ランダムイベント	UI
+Spell Animations	呪文の演出	UI
+Show Node Owners	ノードの所有者	UI
+Summoning Events	召喚の通知	UI
+City Spell Events	都市呪文の通知	UI
+Overland Spell Events	世界呪文の通知	UI
+Enemy Spells	敵の呪文	UI
+Additional Unit Information	ユニットの詳細	UI
+Auto End Turn	自動ターン終了	UI
+End of Turn Summary	ターンのまとめ	UI
+Enemy Moves	敵の移動	UI
+Automatic Advice	自動助言	UI
+DOS Aspect Ratio	DOS 画面比率	UI
+CRT Shader	CRT 表示	UI
+Hide Unresearched Spells	未研究の呪文を隠す	UI
+High Elves	ハイエルフ	UI
+HIGH ELF TOWNSFOLK	ハイエルフの市民	UI
+help.detail	詳細	UI
+help.summary.elves	ハイエルフは市民一人につき魔力を 1/2 生み出します。都市の成長は遅く、遠隔攻撃が得意です。	UI
+Volume: %02d%%	音量: %02d%%	UI
+High Elf Farmers	ハイエルフの農民	UI
+High Elf Workers	ハイエルフの労働者	UI
+High Elf Rebels	ハイエルフの反乱者	UI
+help.setup.difficulty	難易度によって巣や魔法ノードを守る部隊の強さが変わります。上級を基準とした守備隊の編成予算は次の通りです。\n入門 25%、初級 50%、中級 75%\n上級 100%、超上級 125%、最高難度 150%	UI
+help.setup.opponents	対戦するコンピューターの魔術師を一人から四人まで選べます。	UI
+help.setup.land	各世界のマップの大きさを決めます。\n小 50 x 50 マス\n中 100 x 100 マス\n大 200 x 150 マス	UI
+help.setup.magic	魔法ノードが範囲内の一マスにつき生み出す魔力を決めます。\n弱 0.5、標準 1、強 1.5	UI
+help.stat.melee	印一つが兵士一人あたりの近接攻撃力 1 に相当します。高いほど攻撃を当てる機会が増えます。	UI
+help.stat.range	印一つが兵士一人あたりの遠隔攻撃力 1 に相当します。攻撃力が上がっても射程は変わりません。	UI
+help.stat.armor	盾一つが防御力 1 に相当します。盾が多いほど攻撃を防ぐ機会が増えます。	UI
+help.stat.resistance	十字一つが抵抗力 1 に相当します。高いほど抵抗判定のある呪文や特殊攻撃に耐えやすくなります。	UI
+help.stat.hits	ハート一つが体力 1 に相当します。暗いハートは受けたダメージを表します。体力がなくなった兵士は死亡します。	UI
+遊戲	ゲーム	UI
+法術	呪文	UI
+軍隊	軍隊	UI
+城市	都市	UI
+魔法	魔法	UI
+資訊	情報	UI
+位面	世界	UI
+完成	完了	UI
+巡邏	巡回	UI
+等待	待機	UI
+建造	建設	UI
+融合	融合	UI
+淨化	浄化	UI
+全域結界	全体結界	UI
+取消	取消	UI
+否	いいえ	UI
+單位	部隊	UI
+城市魔法	都市呪文	UI
+建築物	建物	UI
+拒絕	拒否	UI
+施法	詠唱	UI
+是	はい	UI
+更換	変更	UI
+死亡	死	UI
+法力	マナ	UI
+混沌	混沌	UI
+煉金	錬金	UI
+物品	装備	UI
+生命	生命	UI
+生產中	生産中	UI
+研究	研究	UI
+確定	決定	UI
+自然	自然	UI
+讀取 / 儲存進度	ロード / セーブ	UI
+資源	資源	UI
+購買	購入	UI
+關閉	閉じる	UI
+雇用	雇用	UI
+儲存	保存	UI
+設定	設定	UI
+讀取	読込	UI
+離開	終了	UI
+自動	自動	UI
+逃跑	撤退	UI
+Damage: %v	負傷: %v	UI
+Large Shield	大盾	UI
++%v To Hit	+%v 命中	template
+Forester	森林移動	UI
+Select Wizard	魔術師の選択	UI
+Select Race	種族の選択	UI
+Arcanian Races:	アルカナスの種族:	UI
+Myrran Races:	ミロールの種族:	UI
+Custom	カスタム	UI
+Barbarians	蛮族	UI
+Beastmen	獣人	UI
+Dark Elves	ダークエルフ	UI
+Draconians	竜人	UI
+Dwarves	ドワーフ	UI
+Gnolls	ノール	UI
+Halflings	ハーフリング	UI
+High Men	人間	UI
+Klackons	クラックオン	UI
+Lizardmen	リザードマン	UI
+Nomads	遊牧民	UI
+Orcs	オーク	UI
+Trolls	トロール	UI
+tip.setup.difficulty	巣や魔法ノードの守備隊の強さを決めます。	UI
+tip.setup.opponents	敵の魔術師の人数を決めます。	UI
+tip.setup.land	各世界のマップの広さを決めます。	UI
+tip.setup.magic	ノードの１マスあたりの魔力を決めます。	UI
+tip.stat.melee	近接攻撃で命中する機会が増えます。	UI
+tip.stat.range	射程に関係なく遠隔攻撃の強さを示します。	UI
+tip.stat.armor	防御が高いほど攻撃を防ぎやすくなります。	UI
+tip.stat.resistance	抵抗力が高いほど呪文に耐えやすくなります。	UI
+tip.stat.hits	１体の体力です。暗いハートは傷を示します。	UI
+tip.elves	市民が魔力を生み、人口の増加は遅めです。	UI

@@ -1,0 +1,22 @@
+source	zh	note
+help.detail	Details	UI
+help.summary.elves	High elves generate 1/2 power per citizen. Their cities grow slowly and their archers excel at ranged combat.	UI
+help.setup.difficulty	Difficulty sets the strength of guards at lairs and magic nodes. Guard budgets relative to Hard:\nIntro 25%, Easy 50%, Average 75%\nHard 100%, Extreme 125%, Impossible 150%.	UI
+help.setup.opponents	Choose how many computer wizards to face, from one to four.	UI
+help.setup.land	Sets the map size on each plane.\nSmall: 50 x 50 tiles\nMedium: 100 x 100 tiles\nLarge: 200 x 150 tiles	UI
+help.setup.magic	Sets the power produced per tile covered by a magic node.\nWeak: 0.5, Normal: 1, Powerful: 1.5.	UI
+help.stat.melee	Each icon adds one point of melee strength per figure. This determines how many chances each figure has to hit in close combat.	UI
+help.stat.range	Each icon adds one point of ranged strength per figure. This is attack strength, not the distance a shot can travel.	UI
+help.stat.armor	Each shield adds one point of defense. More shields give a figure more chances to block hits.	UI
+help.stat.resistance	Each cross adds one point of resistance. Higher resistance helps a unit resist spells and special attacks that test resistance.	UI
+help.stat.hits	Each heart represents one hit point per figure. Dark hearts show damage. A figure dies when it runs out of hit points.	UI
+tip.setup.difficulty	Sets guard strength at lairs and nodes.	UI
+tip.setup.opponents	Sets the number of rival wizards.	UI
+tip.setup.land	Sets the map size on each plane.	UI
+tip.setup.magic	Sets power produced per node tile.	UI
+tip.stat.melee	More chances to hit in melee.	UI
+tip.stat.range	Measures ranged attack strength.	UI
+tip.stat.armor	More chances to block hits.	UI
+tip.stat.resistance	Helps resist spells and special attacks.	UI
+tip.stat.hits	Health per figure. Dark hearts show damage.	UI
+tip.elves	Citizens produce power. Cities grow slowly.	UI

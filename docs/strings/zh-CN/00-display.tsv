@@ -1,0 +1,162 @@
+source	zh	note
+Fullscreen	全屏	UI
+Windowed	窗口	UI
+Language	语言	UI
+New Game	新游戏	UI
+Quick Start	快速开始	UI
+Continue	继续游戏	UI
+Load	读取存档	UI
+Quit to Dos	退出游戏	UI
+Game Options	游戏设置	UI
+Difficulty	难度	UI
+Opponents	对手	UI
+Land Size	地图大小	UI
+Magic	魔法	UI
+Ok	确定	UI
+Cancel	取消	UI
+Intro	入门	UI
+Easy	简单	UI
+Average	普通	UI
+Hard	困难	UI
+Extreme	极难	UI
+Impossible	不可能	UI
+One	一	UI
+Two	二	UI
+Three	三	UI
+Four	四	UI
+Small	小	UI
+Medium	中	UI
+Large	大	UI
+Weak	微弱	UI
+Normal	普通	UI
+Powerful	强大	UI
+DIFFICULTY LEVEL	难度等级	UI
+OPPONENTS	对手数量	UI
+LAND SIZE	地图大小	UI
+MAGIC INTENSITY	魔力强度	UI
+MELEE	近战	UI
+RANGE	远程	UI
+ARMOR	护甲	UI
+RESISTANCE	抗性	UI
+HITS	生命	UI
+Melee	近战	UI
+Range	远程	UI
+Armor	护甲	UI
+Resist	抗性	UI
+Hits	生命	UI
+Rules: Remake	规则:重制原版	UI
+Rules: Classic	规则:经典强化	UI
+CRT: Off	CRT 效果:关	UI
+CRT: On	CRT 效果:开	UI
+%v: On	%v:开	UI
+%v: Off	%v:关	UI
+Spell Book Ordering: By Color	法术书:按颜色	UI
+Spell Book Ordering: By Category	法术书:按类别	UI
+Strategic Combat Only	战略战斗	UI
+Sound Effects	音效	UI
+Background Music	背景音乐	UI
+Random Events	随机事件	UI
+Spell Animations	法术动画	UI
+Show Node Owners	显示节点所有者	UI
+Summoning Events	召唤事件	UI
+City Spell Events	城市法术事件	UI
+Overland Spell Events	世界法术事件	UI
+Enemy Spells	敌方法术	UI
+Additional Unit Information	单位详细信息	UI
+Auto End Turn	自动结束回合	UI
+End of Turn Summary	回合摘要	UI
+Enemy Moves	敌方移动	UI
+Automatic Advice	自动建议	UI
+DOS Aspect Ratio	DOS 画面比例	UI
+CRT Shader	CRT 效果	UI
+Hide Unresearched Spells	隐藏未研究法术	UI
+High Elves	高等精灵	UI
+HIGH ELF TOWNSFOLK	高等精灵市民	UI
+help.detail	详细信息	UI
+help.summary.elves	高等精灵每位市民产生 1/2 法力。城市发展慢，擅长远程攻击。	UI
+Volume: %02d%%	音量: %02d%%	UI
+High Elf Farmers	高等精灵农民	UI
+High Elf Workers	高等精灵工人	UI
+High Elf Rebels	高等精灵叛民	UI
+help.setup.difficulty	难度影响巢穴和魔法节点的守军。以困难为基准，各级配置守军时可用的点数如下。\n入门 25%、简单 50%、普通 75%\n困难 100%、极难 125%、不可能 150%	UI
+help.setup.opponents	选择一到四位电脑巫师作为对手。	UI
+help.setup.land	决定每个位面的地图大小。\n小 50 x 50 格\n中 100 x 100 格\n大 200 x 150 格	UI
+help.setup.magic	魔法节点每覆盖一格，产生的法力如下。\n微弱 0.5、普通 1、强大 1.5。	UI
+help.stat.melee	每个图标代表一点近战攻击力。近战时，每名士兵的攻击力越高，命中敌人的机会就越多。	UI
+help.stat.range	每个图标代表每名士兵的一点远程攻击力。数值越高，远程攻击越强，射程不变。	UI
+help.stat.armor	每面盾牌代表一点护甲。盾牌越多，士兵就有越多机会挡下攻击。	UI
+help.stat.resistance	每个十字代表一点抗性。抗性越高，越容易抵抗需要检定抗性的法术和特殊攻击。	UI
+help.stat.hits	每颗心代表一点生命。暗色的心表示已受的伤害。每名士兵的生命降到零时就会死亡。	UI
+遊戲	游戏	UI
+法術	法术	UI
+軍隊	军队	UI
+城市	城市	UI
+魔法	魔法	UI
+資訊	信息	UI
+位面	位面	UI
+完成	完成	UI
+巡邏	巡逻	UI
+等待	等待	UI
+建造	建造	UI
+融合	融合	UI
+淨化	净化	UI
+全域結界	全局结界	UI
+取消	取消	UI
+否	否	UI
+單位	单位	UI
+城市魔法	城市魔法	UI
+建築物	建筑物	UI
+拒絕	拒绝	UI
+施法	施法	UI
+是	是	UI
+更換	更换	UI
+死亡	死亡	UI
+法力	法力	UI
+混沌	混沌	UI
+煉金	炼金	UI
+物品	物品	UI
+生命	生命	UI
+生產中	生产中	UI
+研究	研究	UI
+確定	确定	UI
+自然	自然	UI
+讀取 / 儲存進度	读取 / 保存进度	UI
+資源	资源	UI
+購買	购买	UI
+關閉	关闭	UI
+雇用	雇用	UI
+儲存	保存	UI
+設定	设置	UI
+讀取	读取	UI
+離開	退出	UI
+自動	自动	UI
+逃跑	逃跑	UI
+Damage: %v	损伤: %v	UI
+Select Wizard	选择巫师	UI
+Select Race	选择种族	UI
+Arcanian Races:	阿坎努斯种族:	UI
+Myrran Races:	米罗种族:	UI
+Custom	自定义	UI
+Barbarians	野蛮人	UI
+Beastmen	兽人	UI
+Dark Elves	黑暗精灵	UI
+Draconians	龙人	UI
+Dwarves	矮人	UI
+Gnolls	豺狼人	UI
+Halflings	半身人	UI
+High Men	高等人类	UI
+Klackons	蚁人	UI
+Lizardmen	蜥蜴人	UI
+Nomads	游牧民	UI
+Orcs	半兽人	UI
+Trolls	巨魔	UI
+tip.setup.difficulty	决定巢穴和魔法节点的守军强度。	UI
+tip.setup.opponents	决定对手巫师的人数。	UI
+tip.setup.land	决定每个位面的地图大小。	UI
+tip.setup.magic	决定魔法节点每格产生的魔力。	UI
+tip.stat.melee	近战越强，命中机会越多。	UI
+tip.stat.range	远程攻击的威力，与射程无关。	UI
+tip.stat.armor	防御越高，挡下攻击的机会越多。	UI
+tip.stat.resistance	抗性越高，越容易抵抗法术。	UI
+tip.stat.hits	每名士兵的生命值，暗色代表受伤。	UI
+tip.elves	市民能产生魔力，人口增长较慢。	UI

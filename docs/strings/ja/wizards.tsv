@@ -1,0 +1,45 @@
+source	ja	note
+Merlin	マーリン	Wizard
+MERLIN	マーリン	Wizard
+Wizard of nature and life. He has the special ability of Sage which increases his spell research by 25%.	自然と生命の魔術師。賢者の能力で呪文の研究が 25% 速く進みます。	Wizard
+Raven	レイヴン	Wizard
+RAVEN	レイヴン	Wizard
+Native Shaman who specializes in nature and sorcery magic.	自然と幻術を得意とする呪術師です。	Wizard
+Sharee	シャリー	Wizard
+SHAREE	シャリー	Wizard
+Voodoo priestess that specializes in chaos and death magic. She is also a Conjurer, paying 25% less for all summoning spells.	混沌と死を操る巫女。召喚師の能力で召喚呪文の消費マナが 25% 減ります。	Wizard
+Lo Pan	ロー・パン	Wizard
+LO PAN	ロー・パン	Wizard
+Oriental mystic that specializes in chaos and sorcery magic. He is also a Channeler and does not pay increased mana rates for casting spells in combat and only pays half the normal spell maintenance.	混沌と幻術を操る神秘家。戦闘中の詠唱に追加のマナがかからず、呪文の維持費も半分です。	Wizard
+Jafar	ジャファー	Wizard
+JAFAR	ジャファー	Wizard
+Nomad Sorcerer. He has the special ability of Alchemy which allows him to exchange gold and mana without loss and gives all units built in cities magic weapons.	遊牧民の魔術師。錬金術で金貨とマナを等価交換できます。都市で生産した部隊は魔法の武器を装備します。	Wizard
+Oberic	オベリック	Wizard
+OBERIC	オベリック	Wizard
+Elementalist that specializes in chaos and nature magic. He has the ability of Mana Focusing which increases the mana he obtains from allocated power by 25%.	混沌と自然を操る精霊使い。マナに割り当てた魔力から得られるマナが 25% 増えます。	Wizard
+Tauron	タウロン	Wizard
+TAURON	タウロン	Wizard
+Demonic force specializing in chaos magic. He has the ability of Chaos Mastery which increases his chaos research by 15%, reduces chaos casting costs by 15%, makes it twice as hard to dispel his chaos spells, and doubles the magic power he receives from chaos nodes.	混沌の達人。混沌呪文の研究が 15% 速く進み、消費マナは 15% 減ります。混沌呪文は解除されにくくなり、混沌のノードから得る魔力は二倍になります。	Wizard
+Sss'ra	ススラ	Wizard
+SSS'RA	ススラ	Wizard
+Draconian warlock specializing in chaos and life magic. He is a Myrran and begins the game on the Myrror plane controlling a special race (beastmen, dark elves, draconians, dwarves, or trolls).	混沌と生命を操る竜人。ミロールで獣人、ダークエルフ、竜人、ドワーフ、トロールのいずれかを率いて始めます。	Wizard
+Rjak	ルジャク	Wizard
+RJAK	ルジャク	Wizard
+Warlock specializing in death magic. He also possesses Infernal Power which increases the power and pacifying effects received from shrines, temples, parthenons, and cathedrals by 50%.	死を操る魔術師。祭壇、神殿、大神殿、大聖堂から得る魔力と反乱を抑える効果が 50% 増えます。	Wizard
+Freya	フレイヤ	Wizard
+FREYA	フレイヤ	Wizard
+Elvish sylph that specializes in nature magic. She has the special ability of Nature Mastery which increases her nature research by 15%, reduces nature casting costs by 15%, makes it twice as hard to dispel her nature spells, and doubles the magic power she receives from nature nodes.	自然の達人。自然呪文の研究が 15% 速く進み、消費マナは 15% 減ります。自然呪文は解除されにくくなり、自然のノードから得る魔力は二倍になります。	Wizard
+Horus	ホルス	Wizard
+HORUS	ホルス	Wizard
+Prodigal sorcerer specializing in life and sorcery magic. He is an Archmage, which adds +10 to his spell casting skill.	生命と幻術を得意とする大魔術師。詠唱力が 10 上がります。	Wizard
+Ariel	アリエル	Wizard
+ARIEL	アリエル	Wizard
+High priestess specializing in life magic. She is Charismatic which halves the cost of hero, mercenary, and magic item offers; doubles the effect of good- and halves that of bad diplomatic actions.	生命を操る高位の巫女。英雄や傭兵の雇用費と魔法の品の購入費が半額になります。外交での好影響は二倍、悪影響は半分になります。	Wizard
+Tlaloc	トラロック	Wizard
+TLALOC	トラロック	Wizard
+Aztec priest who specializes in nature and death magic. He possesses the special ability of Warlord which adds +1 level to all of his units, allowing them to rise above the normal limit of elite.	自然と死を操る神官。軍閥の能力で全部隊の練度が一段階上がり、精鋭の上限も超えられます。	Wizard
+Kali	カーリー	Wizard
+KALI	カーリー	Wizard
+Black witch who specializes in death and sorcery magic. She is an Artificer which allows her to start with the Enchant Item and Create Artifact spells and to pay 50% less to create magic items.	死と幻術を操る魔女。初めから魔法の品と神器の作製呪文を使え、作製費も半分です。	Wizard
+CUSTOM	カスタム	Wizard
+Allows you to customize your wizard.	肖像や魔法書、特殊能力を選んで、自分だけの魔術師を作れます。	Wizard

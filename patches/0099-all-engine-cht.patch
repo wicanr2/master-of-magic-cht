@@ -1,14 +1,14 @@
 diff --git a/game/magic/armyview/view.go b/game/magic/armyview/view.go
-index 70ca4ff..a37a19c 100644
+index 70ca4ff..be6f264 100644
 --- a/game/magic/armyview/view.go
 +++ b/game/magic/armyview/view.go
 @@ -102,11 +102,16 @@ func (view *ArmyScreen) MakeUI() *uilib.UI {
              var options ebiten.DrawImageOptions
              scale.DrawScaled(screen, background, &options)
- 
+
 -            fonts.BigFont.PrintOptions(screen, float64(160), float64(8), font.FontOptions{Justify: font.FontJustifyCenter, Options: &options, Scale: scale.ScaleAmount}, fmt.Sprintf("The Armies Of %v", view.Player.Wizard.Name))
 +            fonts.BigFont.PrintOptions(screen, float64(160), float64(8), font.FontOptions{Justify: font.FontJustifyCenter, Options: &options, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("The Armies Of %v"), font.TranslateFormat(view.Player.Wizard.Name)))
- 
+
              if highlightedUnit != nil {
 -                raceName := highlightedUnit.GetRace().String()
 -                fonts.NormalFont.PrintOptions(screen, float64(190), float64(162), font.FontOptions{Justify: font.FontJustifyCenter, Options: &options, Scale: scale.ScaleAmount}, fmt.Sprintf("%v %v", raceName, highlightedUnit.GetName()))
@@ -19,13 +19,13 @@ index 70ca4ff..a37a19c 100644
 +                    raceName = font.TranslateFormat(highlightedUnit.GetRace().String())
 +                }
 +                fonts.NormalFont.PrintOptions(screen, float64(190), float64(162), font.FontOptions{Justify: font.FontJustifyCenter, Options: &options, Scale: scale.ScaleAmount}, fmt.Sprintf("%v%v", raceName, font.TranslateFormat(highlightedUnit.GetName())))
- 
+
              }
- 
+
 @@ -128,6 +133,14 @@ func (view *ArmyScreen) MakeUI() *uilib.UI {
- 
+
              this.StandardDraw(screen)
- 
+
 +            // 中文化:疊掉 armylist.lbx 烘進的英文按鈕 "Items" / "Ok" (用 BigFont 放大)
 +            if itemBtns, err := view.ImageCache.GetImages("armylist.lbx", 3); err == nil && len(itemBtns) > 0 {
 +                util.ChtLabel(screen, util.ImageRect(273, 163, itemBtns[0]), itemBtns[0], fonts.BigFont, "物品")
@@ -37,6 +37,15 @@ index 70ca4ff..a37a19c 100644
              // vector.DrawFilledRect(minimapArea, float32(minimapRect.Min.X), float32(minimapRect.Min.Y), float32(minimapRect.Bounds().Dx()), float32(minimapRect.Bounds().Dy()), util.PremultiplyAlpha(color.RGBA{R: 0xff, G: 0, B: 0, A: 128}), false)
          },
      }
+@@ -365,7 +378,7 @@ func (view *ArmyScreen) MakeUI() *uilib.UI {
+                                 matrix.ChangeHSV(0, 0, 1)
+                             }
+
+-                            colorm.DrawImage(screen, pic, matrix, &options)
++                            scale.DrawTinted(screen, pic, matrix, options)
+
+                             enchantment := util.First(unit.GetEnchantments(), data.UnitEnchantmentNone)
+                             if enchantment != data.UnitEnchantmentNone {
 diff --git a/game/magic/artifact/cht_cost_test.go b/game/magic/artifact/cht_cost_test.go
 new file mode 100644
 index 0000000..86cc483
@@ -381,13 +390,13 @@ index 8ffae1b..b0843fd 100644
              if highlightedCity != nil {
                  normalFont.Print(screen, float64(99), float64(158), scale.ScaleAmount, ebiten.ColorScale{}, highlightedCity.Name)
 diff --git a/game/magic/cityview/build-screen.go b/game/magic/cityview/build-screen.go
-index 7675f86..13483bc 100644
+index 7675f86..85f1d6f 100644
 --- a/game/magic/cityview/build-screen.go
 +++ b/game/magic/cityview/build-screen.go
 @@ -83,20 +83,30 @@ func combineStrings(all []string) string {
          return ""
      }
- 
+
 +    // 中文化:逐元素翻譯(建築名走 buildings.tsv;單位名可能已是中文,translateForDisplay 不命中即原樣),
 +    // 連接詞「and」「,」也中文化,避免「Fighters Guild and 戟兵」這種半英文。
 +    translated := make([]string, len(all))
@@ -401,65 +410,74 @@ index 7675f86..13483bc 100644
      if len(all) == 1 {
          return all[0]
      }
- 
+
      if len(all) == 2 {
 -        return all[0] + " and " + all[1]
 +        return all[0] + " " + andWord + " " + all[1]
      }
- 
+
      out := ""
      for i := 0; i < len(all) - 1; i++ {
 -        out += all[i] + ", "
 +        out += all[i] + comma
      }
- 
+
 -    out += "and " + all[len(all) - 1]
 +    out += andWord + " " + all[len(all) - 1]
      return out
  }
- 
+
 @@ -209,7 +219,7 @@ func makeBuildUI(cache *lbx.LbxCache, imageCache *util.ImageCache, city *citylib
                  }
- 
+
                  fonts.DescriptionFont.PrintOptions(screen, float64(130), float64(12), font.FontOptions{Scale: scale.ScaleAmount}, city.BuildingInfo.Name(building))
 -                fonts.SmallFont.PrintOptions(screen, float64(130), float64(33), font.FontOptions{Scale: scale.ScaleAmount}, fmt.Sprintf("Cost %v", city.BuildingInfo.ProductionCost(building)))
 +                fonts.SmallFont.PrintOptions(screen, float64(130), float64(33), font.FontOptions{Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("Cost %v"), city.BuildingInfo.ProductionCost(building)))
- 
+
                  fonts.DescriptionFont.PrintOptions(screen, float64(85), float64(48), font.FontOptions{Scale: scale.ScaleAmount}, "Maintenance")
- 
+
+@@ -287,7 +297,7 @@ func makeBuildUI(cache *lbx.LbxCache, imageCache *util.ImageCache, city *citylib
+         var defaultOptions ebiten.DrawImageOptions
+         defaultOptions.GeoM.Translate(float64(85), float64(48))
+
+-        mainGroup.AddElements(unitview.CreateUnitInfoStatsElements(imageCache, bannerUnit, 10, fonts.DescriptionFont, fonts.SmallFont, defaultOptions, &getAlpha, mainInfo, 0))
++        mainGroup.AddElements(unitview.CreateUnitInfoStatsElements(mainGroup, imageCache, bannerUnit, 10, fonts.DescriptionFont, fonts.SmallFont, defaultOptions, &getAlpha, mainInfo, 0))
+
+         mainGroup.AddElements(unitview.MakeUnitAbilitiesElements(mainGroup, cache, imageCache, bannerUnit, fonts.MediumFont, 85, 108, &ui.Counter, 0, &getAlpha, true, 0, false))
+         // ui.AddElements(mainElements)
 @@ -429,7 +439,7 @@ func makeBuildUI(cache *lbx.LbxCache, imageCache *util.ImageCache, city *citylib
                  options.GeoM.Translate(float64(cancelX), float64(cancelY))
                  scale.DrawScaled(screen, buttonBackground, &options)
- 
+
 -                fonts.OkCancelFont.PrintOptions(screen, float64(cancelX + buttonBackground.Bounds().Dx() / 2), float64(cancelY + 1), font.FontOptions{Scale: scale.ScaleAmount, Justify: font.FontJustifyCenter}, "Cancel")
 +                util.ChtLabel(screen, this.Rect, buttonBackground, fonts.OkCancelFont, "取消")
              },
          })
- 
+
 @@ -452,7 +462,7 @@ func makeBuildUI(cache *lbx.LbxCache, imageCache *util.ImageCache, city *citylib
                  options.GeoM.Translate(float64(okX), float64(okY))
                  scale.DrawScaled(screen, buttonBackground, &options)
- 
+
 -                fonts.OkCancelFont.PrintOptions(screen, float64(okX + buttonBackground.Bounds().Dx() / 2), float64(okY + 1), font.FontOptions{Scale: scale.ScaleAmount, Justify: font.FontJustifyCenter}, "Ok")
 +                util.ChtLabel(screen, this.Rect, buttonBackground, fonts.OkCancelFont, "確定")
              },
          })
      }
 diff --git a/game/magic/cityview/city-screen.go b/game/magic/cityview/city-screen.go
-index 199e9f0..4a555cf 100644
+index 199e9f0..32d4561 100644
 --- a/game/magic/cityview/city-screen.go
 +++ b/game/magic/cityview/city-screen.go
 @@ -612,7 +612,7 @@ func (cityScreen *CityScreen) CreateCitizenIcons(offset1 int, offset2 int, setup
- 
+
      // if group1Space * farmer.Bounds().Dx() + groupGap + 
- 
+
 -    farmerToolTip := fmt.Sprintf("Farmers %d", cityScreen.City.Farmers)
 +    farmerToolTip := fmt.Sprintf(font.TranslateFormat("Farmers %d"), cityScreen.City.Farmers)
- 
+
      for range subsistenceFarmers {
          posX := citizenX
 @@ -665,7 +665,7 @@ func (cityScreen *CityScreen) CreateCitizenIcons(offset1 int, offset2 int, setup
- 
+
      worker, err := cityScreen.ImageCache.GetImage("backgrnd.lbx", getRaceWorkerIndex(cityScreen.City.Race), 0)
      if err == nil {
 -        workerToolTip := fmt.Sprintf("Workers %d", cityScreen.City.Workers)
@@ -479,7 +497,7 @@ index 199e9f0..4a555cf 100644
 @@ -741,7 +741,7 @@ func (cityScreen *CityScreen) MakeUI(newBuilding buildinglib.Building) *uilib.UI
      ui.AddGroup(group)
      // var elements []*uilib.UIElement
- 
+
 -    textSize := cityScreen.Fonts.BigFont.MeasureTextWidth(fmt.Sprintf("%v of %s", cityScreen.City.GetSize(), cityScreen.City.Name), 1)
 +    textSize := cityScreen.Fonts.BigFont.MeasureTextWidth(fmt.Sprintf(font.TranslateFormat("%v of %s"), font.TranslateFormat(cityScreen.City.GetSize().String()), font.TranslateFormat(cityScreen.City.Name)), 1)
      group.AddElement(&uilib.UIElement{
@@ -488,7 +506,7 @@ index 199e9f0..4a555cf 100644
 @@ -774,7 +774,7 @@ func (cityScreen *CityScreen) MakeUI(newBuilding buildinglib.Building) *uilib.UI
                  ui.RemoveGroup(group)
              }
- 
+
 -            confirmElements = uilib.MakeConfirmDialog(group, cityScreen.LbxCache, &cityScreen.ImageCache, fmt.Sprintf("Are you sure you want to sell back the %v for %v gold?", cityScreen.City.BuildingInfo.Name(toSell), sellAmount(cityScreen.City, toSell)), true, yes, no)
 +            confirmElements = uilib.MakeConfirmDialog(group, cityScreen.LbxCache, &cityScreen.ImageCache, fmt.Sprintf(font.TranslateFormat("Are you sure you want to sell back the %v for %v gold?"), font.NounWithEnglish(cityScreen.City.BuildingInfo.Name(toSell)), sellAmount(cityScreen.City, toSell)), true, yes, no)
              group.AddElements(confirmElements)
@@ -505,12 +523,12 @@ index 199e9f0..4a555cf 100644
              ui.AddGroup(group)
 @@ -889,6 +889,7 @@ func (cityScreen *CityScreen) MakeUI(newBuilding buildinglib.Building) *uilib.UI
              }
- 
+
              scale.DrawScaled(screen, buyButtons[use], &options)
 +            util.ChtLabel(screen, element.Rect, buyButtons[use], cityScreen.Fonts.SmallFont, "購買")
          },
      })
- 
+
 @@ -915,6 +916,7 @@ func (cityScreen *CityScreen) MakeUI(newBuilding buildinglib.Building) *uilib.UI
                  var options ebiten.DrawImageOptions
                  options.GeoM.Translate(float64(element.Rect.Min.X), float64(element.Rect.Min.Y))
@@ -530,34 +548,43 @@ index 199e9f0..4a555cf 100644
 @@ -1000,7 +1003,7 @@ func (cityScreen *CityScreen) MakeUI(newBuilding buildinglib.Building) *uilib.UI
                          ui.RemoveGroup(group)
                      }
- 
+
 -                    confirmElements := uilib.MakeConfirmDialog(group, cityScreen.LbxCache, &cityScreen.ImageCache, fmt.Sprintf("Do you wish to turn off the %v spell?", enchantment.Enchantment.Name()), true, yes, no)
 +                    confirmElements := uilib.MakeConfirmDialog(group, cityScreen.LbxCache, &cityScreen.ImageCache, fmt.Sprintf(font.TranslateFormat("Do you wish to turn off the %v spell?"), enchantment.Enchantment.Name()), true, yes, no)
                      group.AddElements(confirmElements)
                      ui.AddGroup(group)
                  } else {
+@@ -1249,7 +1252,7 @@ func (cityScreen *CityScreen) MakeUI(newBuilding buildinglib.Building) *uilib.UI
+                             matrix.ChangeHSV(0, 0, 1)
+                         }
+
+-                        colorm.DrawImage(screen, pic, matrix, &options)
++                        scale.DrawTinted(screen, pic, matrix, options)
+
+                         enchantment := util.First(unit.GetEnchantments(), data.UnitEnchantmentNone)
+                         if enchantment != data.UnitEnchantmentNone {
 @@ -1612,7 +1615,7 @@ func drawCityScape(screen *ebiten.Image, city *citylib.City, buildings []Buildin
                      }
- 
+
                      if building.Building == buildinglib.BuildingFortress {
 -                        text = fmt.Sprintf("%v's Fortress", player.Wizard.Name)
 +                        text = fmt.Sprintf(font.TranslateFormat("%v's Fortress"), player.Wizard.Name)
                      }
- 
+
                      printX, printY := baseGeoM.Apply(float64(x + use.Bounds().Dx() / 2) + roadX, float64(y + 1) + roadY)
 @@ -1872,7 +1875,7 @@ func (cityScreen *CityScreen) MakeResourceDialog(title string, smallIcon *ebiten
- 
+
              titleX := infoX + infoLeftMargin + maxInfoWidth / 2
- 
+
 -            fonts.HelpTitleFont.PrintOptions(window, float64(titleX), float64(infoY + infoTopMargin), font.FontOptions{Justify: font.FontJustifyCenter, Options: &options, Scale: scale.ScaleAmount}, title)
 +            fonts.HelpTitleFont.PrintOptions(window, float64(titleX), float64(infoY + infoTopMargin), font.FontOptions{Justify: font.FontJustifyCenter, Options: &options, Scale: scale.ScaleAmount}, font.TranslateFormat(title))
- 
+
              yPos := infoY + (infoTopMargin + fonts.HelpTitleFont.Height() + 1)
              xPos := (infoX + infoLeftMargin)
 @@ -1890,9 +1893,9 @@ func (cityScreen *CityScreen) MakeResourceDialog(title string, smallIcon *ebiten
- 
+
                  x, y := options.GeoM.Apply(widestResources + float64(5), 0)
- 
+
 -                text := usage.Name
 +                text := font.TranslateFormat(usage.Name)
                  if usage.Replaced {
@@ -569,10 +596,10 @@ index 199e9f0..4a555cf 100644
 @@ -2093,7 +2096,7 @@ func (cityScreen *CityScreen) CreateResourceIcons(maxPosition int, ui *uilib.UI)
          foodRequired = int(max(0, min(foodRequired, foodRequired + foodSurplus)))
          foodRect := image.Rect(6, 52, 6 + 9 * bigFood.Bounds().Dx(), 52 + bigFood.Bounds().Dy())
- 
+
 -        foodSurplusString := fmt.Sprintf("Food Surplus %v", foodSurplus)
 +        foodSurplusString := fmt.Sprintf(font.TranslateFormat("Food Surplus %v"), foodSurplus)
- 
+
          // draws and returns the right most x position after drawing the icons
          doDraw := func(screen *ebiten.Image, offset int) int {
 @@ -2144,7 +2147,7 @@ func (cityScreen *CityScreen) CreateResourceIcons(maxPosition int, ui *uilib.UI)
@@ -581,18 +608,18 @@ index 199e9f0..4a555cf 100644
          options.GeoM.Translate(float64(workRect.Min.X), float64(workRect.Min.Y))
 -        productionString := fmt.Sprintf("Production %v", production)
 +        productionString := fmt.Sprintf(font.TranslateFormat("Production %v"), production)
- 
+
          for offset := range min(smallHammer.Bounds().Dx() - 1, bigHammer.Bounds().Dx() - 1) {
              element := &uilib.UIElement{
 @@ -2179,8 +2182,8 @@ func (cityScreen *CityScreen) CreateResourceIcons(maxPosition int, ui *uilib.UI)
          upKeep := cityScreen.City.ComputeUpkeep()
          var goldUpkeepOptions ebiten.DrawImageOptions
- 
+
 -        maintenanceString := fmt.Sprintf("Gold Upkeep %v", upKeep)
 -        surplusString := fmt.Sprintf("Gold Surplus %v", goldSurplus)
 +        maintenanceString := fmt.Sprintf(font.TranslateFormat("Gold Upkeep %v"), upKeep)
 +        surplusString := fmt.Sprintf(font.TranslateFormat("Gold Surplus %v"), goldSurplus)
- 
+
          // determine what offset will make the icons fit into the bounding box
          for goldOffset := range min(smallCoin.Bounds().Dx() - 1, bigCoin.Bounds().Dx() - 1) {
 @@ -2242,7 +2245,7 @@ func (cityScreen *CityScreen) CreateResourceIcons(maxPosition int, ui *uilib.UI)
@@ -619,7 +646,7 @@ index 199e9f0..4a555cf 100644
          research := cityScreen.City.ResearchProduction()
 -        researchString := fmt.Sprintf("Research %v", research)
 +        researchString := fmt.Sprintf(font.TranslateFormat("Research %v"), research)
- 
+
          for offset := range min(smallResearch.Bounds().Dx() - 1, bigResearch.Bounds().Dx() - 1) {
              element := &uilib.UIElement{
 @@ -2340,9 +2343,15 @@ func (cityScreen *CityScreen) Draw(screen *ebiten.Image, mapView func (screen *e
@@ -633,25 +660,25 @@ index 199e9f0..4a555cf 100644
 +        util.ChtLabelRect(screen, image.Rect(212, 94, 320, 102), cityScreen.Fonts.SmallFont, color.RGBA{R: 58, G: 46, B: 29, A: 255}, "單位")
 +        util.ChtLabelRect(screen, image.Rect(212, 138, 320, 146), cityScreen.Fonts.SmallFont, color.RGBA{R: 58, G: 46, B: 29, A: 255}, "生產中")
      }
- 
+
 -    cityScreen.Fonts.BigFont.PrintOptions(screen, 20, 3, font.FontOptions{DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf("%v of %s", cityScreen.City.GetSize(), cityScreen.City.Name))
 +    cityScreen.Fonts.BigFont.PrintOptions(screen, 20, 3, font.FontOptions{DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("%v of %s"), font.TranslateFormat(cityScreen.City.GetSize().String()), font.TranslateFormat(cityScreen.City.Name)))
      cityScreen.Fonts.DescriptionFont.PrintOptions(screen, 6, 19, font.FontOptions{Scale: scale.ScaleAmount, DropShadow: true}, fmt.Sprintf("%v", cityScreen.City.Race))
- 
+
      deltaNumber := func(n int) string {
 @@ -2355,7 +2364,7 @@ func (cityScreen *CityScreen) Draw(screen *ebiten.Image, mapView func (screen *e
          }
      }
- 
+
 -    cityScreen.Fonts.DescriptionFont.PrintOptions(screen, 210, 19, font.FontOptions{Justify: font.FontJustifyRight, Scale: scale.ScaleAmount, DropShadow: true}, fmt.Sprintf("Population: %v (%v)", numberWithComma(cityScreen.City.Population), deltaNumber(cityScreen.City.PopulationGrowthRate())))
 +    cityScreen.Fonts.DescriptionFont.PrintOptions(screen, 210, 19, font.FontOptions{Justify: font.FontJustifyRight, Scale: scale.ScaleAmount, DropShadow: true}, fmt.Sprintf(font.TranslateFormat("Population: %v (%v)"), numberWithComma(cityScreen.City.Population), deltaNumber(cityScreen.City.PopulationGrowthRate())))
- 
+
      showWork := false
      workRequired := 0
 @@ -2380,8 +2389,15 @@ func (cityScreen *CityScreen) Draw(screen *ebiten.Image, mapView func (screen *e
              scale.DrawScaled(screen, producingPics[index], &options)
          }
- 
+
 +        // 生產中建築名稱：Housing/Trade Goods 直接換中文，其餘透過 strings 表
 +        producingName := cityScreen.City.BuildingInfo.Name(cityScreen.City.ProducingBuilding)
 +        switch cityScreen.City.ProducingBuilding {
@@ -666,7 +693,7 @@ index 199e9f0..4a555cf 100644
              if len(lines) == 0 {
                  lines = append(lines, part)
 @@ -2412,8 +2428,8 @@ func (cityScreen *CityScreen) Draw(screen *ebiten.Image, mapView func (screen *e
- 
+
              description := ""
              switch cityScreen.City.ProducingBuilding {
 -                case buildinglib.BuildingTradeGoods: description = "Trade Goods"
@@ -674,7 +701,7 @@ index 199e9f0..4a555cf 100644
 +                case buildinglib.BuildingTradeGoods: description = "貿易品"
 +                case buildinglib.BuildingHousing: description = "提升人口成長率"
              }
- 
+
              cityScreen.Fonts.ProducingFont.PrintWrap(screen, 285, 155, 60, font.FontOptions{Justify: font.FontJustifyCenter, DropShadow: true, Scale: scale.ScaleAmount}, description)
 @@ -2441,9 +2457,9 @@ func (cityScreen *CityScreen) Draw(screen *ebiten.Image, mapView func (screen *e
          turn := ""
@@ -686,27 +713,27 @@ index 199e9f0..4a555cf 100644
 -            turn = fmt.Sprintf("%v Turns", int(math.Ceil(turns)))
 +            turn = fmt.Sprintf("%v 回合", int(math.Ceil(turns)))
          }
- 
+
          cityScreen.Fonts.DescriptionFont.PrintOptions(screen, 318, 140, font.FontOptions{Justify: font.FontJustifyRight, Scale: scale.ScaleAmount}, turn)
 @@ -2574,12 +2590,12 @@ func SimplifiedView(cache *lbx.LbxCache, city *citylib.City, player *playerlib.P
              fontOptions := font.FontOptions{Options: &useOptions, Scale: scale.ScaleAmount}
- 
+
              titleX, titleY := options.GeoM.Apply(float64(20), float64(3))
 -            fonts.BigFont.PrintOptions(screen, titleX, titleY, fontOptions, fmt.Sprintf("%v of %s", city.GetSize(), city.Name))
 +            fonts.BigFont.PrintOptions(screen, titleX, titleY, fontOptions, fmt.Sprintf(font.TranslateFormat("%v of %s"), font.TranslateFormat(city.GetSize().String()), city.Name))
              raceX, raceY := options.GeoM.Apply(float64(6), float64(19))
              fonts.DescriptionFont.PrintOptions(screen, raceX, raceY, fontOptions, fmt.Sprintf("%v", city.Race))
- 
+
              unitsX, unitsY := options.GeoM.Apply(float64(6), float64(43))
 -            fonts.DescriptionFont.PrintOptions(screen, unitsX, unitsY, fontOptions, fmt.Sprintf("Units   %v", currentUnitName))
 +            fonts.DescriptionFont.PrintOptions(screen, unitsX, unitsY, fontOptions, fmt.Sprintf(font.TranslateFormat("Units   %v"), currentUnitName))
- 
+
              ui.StandardDraw(screen)
          },
 @@ -2703,7 +2719,7 @@ func SimplifiedView(cache *lbx.LbxCache, city *citylib.City, player *playerlib.P
                          no := func(){
                          }
- 
+
 -                        confirmElements := uilib.MakeConfirmDialog(group, cache, &imageCache, fmt.Sprintf("Do you wish to turn off the %v spell?", enchantment.Enchantment.Name()), true, yes, no)
 +                        confirmElements := uilib.MakeConfirmDialog(group, cache, &imageCache, fmt.Sprintf(font.TranslateFormat("Do you wish to turn off the %v spell?"), enchantment.Enchantment.Name()), true, yes, no)
                          group.AddElements(confirmElements)
@@ -852,30 +879,30 @@ index 0000000..795c383
 +    return army
 +}
 diff --git a/game/magic/combat/combat-screen.go b/game/magic/combat/combat-screen.go
-index 6e8929e..31bb78f 100644
+index 6e8929e..a7ce6eb 100644
 --- a/game/magic/combat/combat-screen.go
 +++ b/game/magic/combat/combat-screen.go
 @@ -1423,7 +1423,7 @@ func (combat *CombatScreen) MakeInfoUI(remove func()) *uilib.UIElementGroup {
              x += dispelImage.Bounds().Dx() + 2
          }
- 
+
 -        combat.Fonts.InfoUIFont.PrintOptions(background, float64(x), float64(y + 3), font.FontOptions{DropShadow: true}, fmt.Sprintf("Dispells Non-%v", combat.Model.Zone.GetMagic()))
 +        combat.Fonts.InfoUIFont.PrintOptions(background, float64(x), float64(y + 3), font.FontOptions{DropShadow: true}, fmt.Sprintf(font.TranslateFormat("Dispells Non-%v"), combat.Model.Zone.GetMagic()))
- 
+
          x = 120
          auraImage, err := combat.ImageCache.GetImage("compix.lbx", auraIndex, 0)
 @@ -1434,7 +1434,7 @@ func (combat *CombatScreen) MakeInfoUI(remove func()) *uilib.UIElementGroup {
              x += auraImage.Bounds().Dx() + 2
          }
- 
+
 -        combat.Fonts.InfoUIFont.PrintOptions(background, float64(x), float64(y + 3), font.FontOptions{DropShadow: true}, fmt.Sprintf("%v Node Aura", combat.Model.Zone.GetMagic()))
 +        combat.Fonts.InfoUIFont.PrintOptions(background, float64(x), float64(y + 3), font.FontOptions{DropShadow: true}, fmt.Sprintf(font.TranslateFormat("%v Node Aura"), combat.Model.Zone.GetMagic()))
- 
+
          row += 1
      }
 @@ -1592,6 +1592,33 @@ func (combat *CombatScreen) MakeUI(player ArmyPlayer) *uilib.UI {
                  combat.Fonts.HudFont.PrintOptions(screen, 130, 190, font.FontOptions{Justify: font.FontJustifyRight, Scale: scale.ScaleAmount}, fmt.Sprintf("%v", combat.Model.SelectedUnit.MovesLeft.ToFloat()))
- 
+
                  combat.DrawHealthBar(screen, 123, 197, 255, combat.Model.SelectedUnit)
 +
 +                // #12 額外單位資訊(對應原版 Additional Unit Information,手冊 p.23):
@@ -905,12 +932,12 @@ index 6e8929e..31bb78f 100644
 +                    }
 +                }
              }
- 
+
              ui.StandardDraw(screen)
 @@ -1601,7 +1628,7 @@ func (combat *CombatScreen) MakeUI(player ArmyPlayer) *uilib.UI {
      buttonX := float64(144)
      buttonY := float64(168)
- 
+
 -    makeButton2 := func(lbxIndex int, buttonDisabledIndex, x int, y int, action func(), alterColor func(*colorm.ColorM)) *uilib.UIElement {
 +    makeButton2 := func(lbxIndex int, buttonDisabledIndex, x int, y int, label string, action func(), alterColor func(*colorm.ColorM)) *uilib.UIElement {
          buttons, _ := combat.ImageCache.GetImages("compix.lbx", lbxIndex)
@@ -928,13 +955,13 @@ index 6e8929e..31bb78f 100644
              },
          }
      }
- 
+
 -    makeButton := func(lbxIndex int, buttonDisabledIndex, x int, y int, action func()) *uilib.UIElement {
 -        return makeButton2(lbxIndex, buttonDisabledIndex, x, y, action, func(_ *colorm.ColorM){})
 +    makeButton := func(lbxIndex int, buttonDisabledIndex, x int, y int, label string, action func()) *uilib.UIElement {
 +        return makeButton2(lbxIndex, buttonDisabledIndex, x, y, label, action, func(_ *colorm.ColorM){})
      }
- 
+
      // spell
      spellPage := 0
 -    elements = append(elements, makeButton(1, 23, 0, 0, func(){
@@ -944,13 +971,13 @@ index 6e8929e..31bb78f 100644
              return
 @@ -1770,12 +1799,12 @@ func (combat *CombatScreen) MakeUI(player ArmyPlayer) *uilib.UI {
      }))
- 
+
      // wait
 -    elements = append(elements, makeButton(2, 24, 1, 0, func(){
 +    elements = append(elements, makeButton(2, 24, 1, 0, "等待", func(){
          combat.Model.NextUnit()
      }))
- 
+
      // info
 -    elements = append(elements, makeButton(20, 25, 0, 1, func(){
 +    elements = append(elements, makeButton(20, 25, 0, 1, "資訊", func(){
@@ -959,7 +986,7 @@ index 6e8929e..31bb78f 100644
              ui.RemoveGroup(group)
 @@ -1785,7 +1814,7 @@ func (combat *CombatScreen) MakeUI(player ArmyPlayer) *uilib.UI {
      }))
- 
+
      // auto
 -    elements = append(elements, makeButton2(4, 26, 1, 1, func(){
 +    elements = append(elements, makeButton2(4, 26, 1, 1, "自動", func(){
@@ -968,49 +995,49 @@ index 6e8929e..31bb78f 100644
              return
 @@ -1804,7 +1833,7 @@ func (combat *CombatScreen) MakeUI(player ArmyPlayer) *uilib.UI {
      }))
- 
+
      // flee
 -    elements = append(elements, makeButton(21, 27, 0, 2, func(){
 +    elements = append(elements, makeButton(21, 27, 0, 2, "逃跑", func(){
- 
+
          doFlee := func() {
              if combat.Model.AttackingArmy.Player == player {
 @@ -1819,7 +1848,7 @@ func (combat *CombatScreen) MakeUI(player ArmyPlayer) *uilib.UI {
      }))
- 
+
      // done
 -    elements = append(elements, makeButton(3, 28, 1, 2, func(){
 +    elements = append(elements, makeButton(3, 28, 1, 2, "完成", func(){
          combat.Model.DoneTurn()
      }))
- 
+
 @@ -2095,7 +2124,7 @@ func (combat *CombatScreen) doSelectTile(yield coroutine.YieldFunc, selecter Tea
- 
+
      selectElement := &uilib.UIElement{
          Draw: func(element *uilib.UIElement, screen *ebiten.Image){
 -            combat.Fonts.WhiteFont.PrintWrap(screen, float64(x), float64(y), float64(75), font.FontOptions{Scale: scale.ScaleAmount}, fmt.Sprintf("Select a target for a %v spell.", spell.Name))
 +            combat.Fonts.WhiteFont.PrintWrap(screen, float64(x), float64(y), float64(75), font.FontOptions{Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("Select a target for a %v spell."), spell.Name))
          },
      }
- 
+
 @@ -2194,7 +2223,7 @@ func (combat *CombatScreen) doSelectUnit(yield coroutine.YieldFunc, selecter Tea
- 
+
      selectElement := &uilib.UIElement{
          Draw: func(element *uilib.UIElement, screen *ebiten.Image){
 -            combat.Fonts.WhiteFont.PrintWrap(screen, float64(x), float64(y), float64(75), font.FontOptions{Scale: scale.ScaleAmount}, fmt.Sprintf("Select a target for a %v spell.", spell.Name))
 +            combat.Fonts.WhiteFont.PrintWrap(screen, float64(x), float64(y), float64(75), font.FontOptions{Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("Select a target for a %v spell."), spell.Name))
          },
      }
- 
+
 @@ -2289,7 +2318,7 @@ func (combat *CombatScreen) doCastEnchantment(yield coroutine.YieldFunc, caster
- 
+
      maxAlpha := 150
- 
+
 -    castDescription := fmt.Sprintf("%v cast %v", caster.GetWizard().Name, spellName)
 +    castDescription := fmt.Sprintf(font.TranslateFormat("%v cast %v"), caster.GetWizard().Name, spellName)
- 
+
      text := combat.Fonts.EnchantmentFont.MeasureTextWidth(castDescription, 1)
- 
+
 @@ -3242,10 +3271,10 @@ func (combat *CombatScreen) ShowUnitInfo(screen *ebiten.Image, unit *ArmyUnit){
      options.GeoM.Translate(0, 10)
      if unit.GetRangedAttacks() > 0 {
@@ -1022,10 +1049,10 @@ index 6e8929e..31bb78f 100644
 -        combat.Fonts.InfoFont.PrintOptions(screen, ax, ay, font.FontOptions{DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf("%v mp", int(unit.GetCastingSkill())))
 +        combat.Fonts.InfoFont.PrintOptions(screen, ax, ay, font.FontOptions{DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("%v mp"), int(unit.GetCastingSkill())))
      }
- 
+
      combat.Fonts.InfoFont.PrintOptions(screen, float64(x1 + 14), float64(y1 + 37), font.FontOptions{Justify: font.FontJustifyCenter, DropShadow: true, Scale: scale.ScaleAmount}, "Hits")
 @@ -3729,7 +3758,7 @@ func (combat *CombatScreen) ShowCombatInfo(screen *ebiten.Image) {
- 
+
              unitFont.PrintOptions(subScreen, float64(unitX), float64(unitY), font.FontOptions{Scale: scale.ScaleAmount, Options: &fontOptions}, unit.Unit.GetName())
              unitY += unitFont.Height()
 -            unitFont.PrintOptions(subScreen, float64(unitX), float64(unitY), font.FontOptions{Scale: scale.ScaleAmount, Options: &fontOptions}, fmt.Sprintf("%v/%v HP", unit.GetHealth(), unit.GetMaxHealth()))
@@ -1033,6 +1060,16 @@ index 6e8929e..31bb78f 100644
              unitY += unitFont.Height()
              unitImage, err := unitview.GetUnitOverworldImage(&combat.ImageCache, unit.Unit)
              if err == nil {
+@@ -3991,7 +4020,8 @@ func (combat *CombatScreen) NormalDraw(screen *ebiten.Image) {
+
+             // for summoning units out of the ground, or the merging ability
+             unitImage := combatImages[index]
+-            if unit.Height < 100 {
++            // A full-size SubImage loses the cached sprite identity. Only crop partial figures.
++            if unit.Height < 0 {
+                 // log.Printf("unit %v has height %v", unit.Unit.GetName(), unit.Height)
+                 // unitImage = unitImage.SubImage(image.Rect(0, 0, unitImage.Bounds().Dx(), unitImage.Bounds().Dy() + unit.Height)).(*ebiten.Image)
+                 unitImage = unitImage.SubImage(image.Rect(0, 0, unitImage.Bounds().Dx(), unitImage.Bounds().Dy() + unit.Height)).(*ebiten.Image)
 diff --git a/game/magic/combat/end-screen.go b/game/magic/combat/end-screen.go
 index 0237487..31fc195 100644
 --- a/game/magic/combat/end-screen.go
@@ -1102,12 +1139,21 @@ index ae3dbde..16fb9fd 100644
          }
          castedCallback(false)
 diff --git a/game/magic/combat/unit-view.go b/game/magic/combat/unit-view.go
-index 1735f3e..82bf7a2 100644
+index 1735f3e..6bcbba6 100644
 --- a/game/magic/combat/unit-view.go
 +++ b/game/magic/combat/unit-view.go
+@@ -105,7 +105,7 @@ func MakeUnitView(cache *lbx.LbxCache, ui *uilib.UI, unit *ArmyUnit) *uilib.UIEl
+     defaultOptions.GeoM.Translate(float64(31), float64(6))
+     defaultOptions.GeoM.Translate(float64(10), float64(50))
+
+-    group.AddElements(unitview.CreateUnitInfoStatsElements(&imageCache, unit, 15, fonts.DescriptionFont, fonts.SmallFont, defaultOptions, &getAlpha, background, layer))
++    group.AddElements(unitview.CreateUnitInfoStatsElements(group, &imageCache, unit, 15, fonts.DescriptionFont, fonts.SmallFont, defaultOptions, &getAlpha, background, layer))
+
+     group.AddElements(unitview.MakeUnitAbilitiesElements(group, cache, &imageCache, unit, fonts.MediumFont, 40, 114, &ui.Counter, layer, &getAlpha, false, 0, false))
+
 @@ -146,5 +146,5 @@ func RenderUnitInfo(screen *ebiten.Image, imageCache *util.ImageCache, unit *Arm
      }
- 
+
      y += float64((fonts.SmallFont.Height() + 3))
 -    fonts.SmallFont.PrintOptions(screen, x, y, font.FontOptions{DropShadow: true, Options: &defaultOptions, Scale: scale.ScaleAmount}, fmt.Sprintf("Damage %v", unit.GetDamage()))
 +    fonts.SmallFont.PrintOptions(screen, x, y, font.FontOptions{DropShadow: true, Options: &defaultOptions, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("Damage %v"), unit.GetDamage()))
@@ -1849,7 +1895,7 @@ index a350e17..6e77446 100644
          IsConjunction: false,
          Instant: true,
 diff --git a/game/magic/game/game.go b/game/magic/game/game.go
-index 44c64b8..b3618f5 100644
+index 44c64b8..92e5bf8 100644
 --- a/game/magic/game/game.go
 +++ b/game/magic/game/game.go
 @@ -73,6 +73,7 @@ type GameFonts struct {
@@ -1858,7 +1904,7 @@ index 44c64b8..b3618f5 100644
      WhiteFont *font.Font
 +    ChtMenuFont *font.Font // 中文化疊字用較大黃字 (按鈕中文填滿)
  }
- 
+
  func MakeGameFonts(cache *lbx.LbxCache) *GameFonts {
 @@ -86,6 +87,7 @@ func MakeGameFonts(cache *lbx.LbxCache) *GameFonts {
          InfoFontYellow: loader(fontslib.SmallYellow),
@@ -1867,34 +1913,34 @@ index 44c64b8..b3618f5 100644
 +        ChtMenuFont: loader(fontslib.NormalYellow),
      }
  }
- 
+
 @@ -815,7 +817,7 @@ func chooseCityName(allNames []string, choices []string) string {
- 
+
  func (game *Game) SuggestCityName(race data.Race) (string) {
      allCities := game.Model.AllCities()
 -    fallback := fmt.Sprintf("City %d", len(allCities)+1)
 +    fallback := fmt.Sprintf(font.TranslateFormat("City %d"), len(allCities)+1)
- 
+
      predefinedNames, err := citylib.ReadCityNames(game.Cache)
      if err != nil {
 @@ -951,7 +953,7 @@ func (game *Game) doArmyView(yield coroutine.YieldFunc) {
      }
- 
+
      showVault := func(){
 -        game.doVault(yield, nil)
 +        game.doVault(yield, nil, nil)
      }
- 
+
      army := armyview.MakeArmyScreen(game.Cache, game.Model.GetHumanPlayer(), drawMinimap, showVault)
 @@ -1172,7 +1174,7 @@ func (game *Game) showNewBuilding(yield coroutine.YieldFunc, city *citylib.City,
- 
+
      animal := game.GetWizardAnimal(player.Wizard)
- 
+
 -    wrappedText := fonts.BigFont.CreateWrappedText(float64(175), 1, fmt.Sprintf("The %s of %s has completed the construction of a %s.", city.GetSize(), city.Name, game.Model.BuildingInfo.Name(building)))
 +    wrappedText := fonts.BigFont.CreateWrappedText(float64(175), 1, fmt.Sprintf(font.TranslateFormat("The %s of %s has completed the construction of a %s."), font.TranslateFormat(city.GetSize().String()), font.TranslateFormat(city.Name), game.Model.BuildingInfo.Name(building)))
- 
+
      rightSide, _ := game.ImageCache.GetImage("resource.lbx", 41, 0)
- 
+
 @@ -1472,7 +1474,7 @@ func (game *Game) showOutpost(yield coroutine.YieldFunc, city *citylib.City, sta
              if rename {
                  fonts.BigFont.Print(screen, x, y, scale.ScaleAmount, uiOptions.ColorScale, "New Outpost Founded")
@@ -1902,12 +1948,21 @@ index 44c64b8..b3618f5 100644
 -                fonts.BigFont.Print(screen, x, y, scale.ScaleAmount, uiOptions.ColorScale, fmt.Sprintf("Outpost Of %v", city.Name))
 +                fonts.BigFont.Print(screen, x, y, scale.ScaleAmount, uiOptions.ColorScale, fmt.Sprintf(font.TranslateFormat("Outpost Of %v"), font.TranslateFormat(city.Name)))
              }
- 
+
              cityScapeOptions := uiOptions
+@@ -1539,7 +1541,7 @@ func (game *Game) showOutpost(yield coroutine.YieldFunc, city *citylib.City, sta
+                 },
+                 Draw: func(element *uilib.UIElement, screen *ebiten.Image){
+                     if unit.GetBusy() != units.BusyStatusNone {
+-                        colorm.DrawImage(screen, pic, matrix, &patrolOptions)
++                        scale.DrawTinted(screen, pic, matrix, patrolOptions)
+                     } else {
+                         scale.DrawScaled(screen, pic, &stackOptions)
+                     }
 @@ -1734,8 +1736,11 @@ func (game *Game) doGameMenu(yield coroutine.YieldFunc) {
      }
  }
- 
+
 -func (game *Game) doVault(yield coroutine.YieldFunc, newArtifact *artifact.Artifact) {
 -    vaultLogic, vaultDrawer := game.showVaultScreen(newArtifact, game.Model.GetHumanPlayer())
 +// #10 修正:foundLocation 為「新發現戰利品」的地圖位置(發現地點),用來判定「Same Location」免費裝備。
@@ -1915,12 +1970,12 @@ index 44c64b8..b3618f5 100644
 +// 同格 → 免費。非戰利品情境(從軍隊畫面開 vault、商人購入、死亡英雄裝備回庫)傳 nil → 維持 fortress。
 +func (game *Game) doVault(yield coroutine.YieldFunc, newArtifact *artifact.Artifact, foundLocation *data.PlanePoint) {
 +    vaultLogic, vaultDrawer := game.showVaultScreen(newArtifact, game.Model.GetHumanPlayer(), foundLocation)
- 
+
      drawer := game.LastDrawer()
- 
+
 @@ -1847,6 +1852,13 @@ func (game *Game) doHireHero(yield coroutine.YieldFunc, cost int, hero *herolib.
                  }
- 
+
                  game.RefreshUI()
 +            } else if player.IsHuman() {
 +                // #9 修正:英雄已滿 (AddHero 回 false),原本靜默吞掉。原版會警告需先解僱。
@@ -1940,11 +1995,11 @@ index 44c64b8..b3618f5 100644
 +            game.doVault(yield, artifact, nil) // 商人購入,物品到 fortress vault
          }
      }
- 
+
 @@ -2107,12 +2119,43 @@ func (game *Game) maybeBuyFromMerchant(player *playerlib.Player) {
      }
  }
- 
+
 +// maybeNotifySpellCast:對手玩家(非人類)完成一個戰略法術時,依法術類別與對應設定通知人類玩家。
 +// 對應原版《魔法大帝》Settings 的 City/Overland/Summoning Spell Events 與 Enemy Spells。
 +// 自己施法不通知(避免洗版);每個類別由各自的設定獨立開關,其餘法術由 EnemySpells 總管。
@@ -1996,27 +2051,27 @@ index 44c64b8..b3618f5 100644
                              // FIXME: give item to AI
                          }
 @@ -2635,6 +2678,10 @@ func (game *Game) ShowHistorian(yield coroutine.YieldFunc) {
- 
+
      quit, cancel := context.WithCancel(context.Background())
- 
+
 +    // 中文標題與玩家名不畫進原生解析度的 mainImage(那樣整張放大會讓 CJK 模糊,見 issue #4),
 +    // 改在 drawFunc 直接以 scale.ScaleAmount 畫到高解析 screen(ScaledGeom 為純縮放,座標對齊)。
 +    players := append(game.Model.GetHumanPlayer().GetKnownPlayers(), game.Model.GetHumanPlayer())
 +
      generateImage := func() *ebiten.Image {
          background, _ := game.ImageCache.GetImage("reload.lbx", 0, 0)
- 
+
 @@ -2642,15 +2689,11 @@ func (game *Game) ShowHistorian(yield coroutine.YieldFunc) {
          var options ebiten.DrawImageOptions
          mainImage.DrawImage(background, &options)
- 
+
 -        fonts.Title.PrintOptions(mainImage, float64(mainImage.Bounds().Dx() / 2), 10, font.FontOptions{DropShadow: true, Scale: 1, Justify: font.FontJustifyCenter, Options: &options}, "History Of Wizards Power")
 -
          fonts.Date.PrintOptions(mainImage, float64(mainImage.Bounds().Dx() - 8), 11, font.FontOptions{DropShadow: true, Scale: 1, Justify: font.FontJustifyRight, Options: &options}, game.TurnDate())
- 
+
          xStart := 10
          xEnd := mainImage.Bounds().Dx() - 10
- 
+
 -        players := append(game.Model.GetHumanPlayer().GetKnownPlayers(), game.Model.GetHumanPlayer())
 -
          // draw bottom line of graph with tick marks
@@ -2024,13 +2079,13 @@ index 44c64b8..b3618f5 100644
          tickLineColor := color.RGBA{R: 0xec, G: 0x8d, B: 0x13, A: 0xff}
 @@ -2694,9 +2737,7 @@ func (game *Game) ShowHistorian(yield coroutine.YieldFunc) {
          }
- 
+
          for i, player := range players {
 -            nameFont := fonts.BannerFonts[player.GetBanner()]
 -
 -            nameFont.PrintOptions(mainImage, float64(10), float64(30 + i * nameFont.Height()), font.FontOptions{DropShadow: true, Scale: 1, Justify: font.FontJustifyLeft, Options: &options}, player.Wizard.Name)
 +            _ = i
- 
+
              maxTurn := game.Model.TurnNumber
              if maxTurn < maxYear * 12 {
 @@ -2755,6 +2796,16 @@ func (game *Game) ShowHistorian(yield coroutine.YieldFunc) {
@@ -2053,7 +2108,7 @@ index 44c64b8..b3618f5 100644
 @@ -2802,17 +2853,27 @@ func (game *Game) ShowAstrologer(yield coroutine.YieldFunc) {
          return
      }
- 
+
 +    // CJK 文字(標題/副標/玩家名)不畫進原生 mainImage(放大會模糊,issue #4),
 +    // 收集成清單於 drawFunc 用 scale.ScaleAmount 直接畫到高解析 screen。
 +    type cjkDraw struct {
@@ -2068,7 +2123,7 @@ index 44c64b8..b3618f5 100644
          mainImage := ebiten.NewImage(background.Bounds().Dx(), background.Bounds().Dy())
          var options ebiten.DrawImageOptions
          mainImage.DrawImage(background, &options)
- 
+
          x, y := options.GeoM.Apply(float64(background.Bounds().Dx()) / 2, 9)
 -        fonts.Title.PrintOptions(mainImage, x, y, font.FontOptions{DropShadow: true, Scale: 1, Justify: font.FontJustifyCenter, Options: &options}, "Current Status Of Wizards")
 -
@@ -2080,32 +2135,32 @@ index 44c64b8..b3618f5 100644
 +            cjkDraw{fonts.Subtitle, x, y + 14, font.FontJustifyCenter, "Army Strength"},
 +            cjkDraw{fonts.Subtitle, x, y + 63, font.FontJustifyCenter, "Magic Power"},
 +            cjkDraw{fonts.Subtitle, x, y + 113, font.FontJustifyCenter, "Spell Research"})
- 
+
          armyStart := y + 14 + 12
          magicStart := y + 63 + 12
 @@ -2864,21 +2925,21 @@ func (game *Game) ShowAstrologer(yield coroutine.YieldFunc) {
              // log.Printf("Power for %v: %v", player.Wizard.Name, power)
- 
+
              x, y := options.GeoM.Apply(xStart, armyStart + float64(i * fonts.Name.Height()))
 -            fonts.Name.PrintOptions(mainImage, x, y, font.FontOptions{DropShadow: true, Scale: 1, Justify: font.FontJustifyLeft, Options: &options}, player.Wizard.Name)
 +            cjkDraws = append(cjkDraws, cjkDraw{fonts.Name, x, y, font.FontJustifyLeft, player.Wizard.Name})
- 
+
              armyBarLength := computeBarSize(power.Army, maxArmy)
- 
+
              drawBar(y + 2, armyBarLength, lineColor)
- 
+
              x, y = options.GeoM.Apply(xStart, magicStart + float64(i * fonts.Name.Height()))
 -            fonts.Name.PrintOptions(mainImage, x, y, font.FontOptions{DropShadow: true, Scale: 1, Justify: font.FontJustifyLeft, Options: &options}, player.Wizard.Name)
 +            cjkDraws = append(cjkDraws, cjkDraw{fonts.Name, x, y, font.FontJustifyLeft, player.Wizard.Name})
- 
+
              magicBarLength := computeBarSize(power.Magic, maxMagic)
- 
+
              drawBar(y + 2, magicBarLength, lineColor)
- 
+
              x, y = options.GeoM.Apply(xStart, researchStart + float64(i * fonts.Name.Height()))
 -            fonts.Name.PrintOptions(mainImage, x, y, font.FontOptions{DropShadow: true, Scale: 1, Justify: font.FontJustifyLeft, Options: &options}, player.Wizard.Name)
 +            cjkDraws = append(cjkDraws, cjkDraw{fonts.Name, x, y, font.FontJustifyLeft, player.Wizard.Name})
- 
+
              researchBarLength := computeBarSize(power.SpellResearch, maxResearch)
              drawBar(y + 2, researchBarLength, lineColor)
 @@ -2897,6 +2958,13 @@ func (game *Game) ShowAstrologer(yield coroutine.YieldFunc) {
@@ -2158,18 +2213,18 @@ index 44c64b8..b3618f5 100644
                  } else {
                      game.doAiUpdate(yield, player)
 @@ -3921,7 +3999,7 @@ func (game *Game) doAiUpdate(yield coroutine.YieldFunc, player *playerlib.Player
- 
+
              options.ColorScale = ebiten.ColorScale{}
              options.ColorScale.ScaleAlpha(getAlpha())
 -            game.Fonts.WhiteFont.PrintOptions(screen, 40, 30, font.FontOptions{DropShadow: true, Scale: scale.ScaleAmount, Options: &options}, fmt.Sprintf("AI thinking %v...", thinkingCounter / 60))
 +            game.Fonts.WhiteFont.PrintOptions(screen, 40, 30, font.FontOptions{DropShadow: true, Scale: scale.ScaleAmount, Options: &options}, fmt.Sprintf(font.TranslateFormat("AI thinking %v..."), thinkingCounter / 60))
          })
- 
+
          for !done {
 @@ -4156,6 +4234,22 @@ func (game *Game) showEncounter(yield coroutine.YieldFunc, message string, anima
      yield()
  }
- 
+
 +// chtEncounterPlace:遭遇地點含冠詞的名詞片語,如 一座傾頹神殿(a Fallen Temple)。
 +// 英文冠詞轉中文量詞;英文原文 (含冠詞) 保留在括號內。查無譯則保留整段英文。
 +// (單純名詞用 font.NounWithEnglish;本函式多處理冠詞→量詞)
@@ -2188,20 +2243,20 @@ index 44c64b8..b3618f5 100644
 +
  func (game *Game) confirmEncounter(yield coroutine.YieldFunc, message string, animation *util.Animation) bool {
      quit := false
- 
+
 @@ -4294,11 +4388,11 @@ func (game *Game) confirmLairEncounter(yield coroutine.YieldFunc, encounter *map
      defer game.Music.PopSong()
- 
+
      if len(encounter.Units) == 0 {
 -        game.showEncounter(yield, fmt.Sprintf("You have found %v %v.", article, encounter.Type.Name()), animation)
 +        game.showEncounter(yield, fmt.Sprintf(font.TranslateFormat("You have found %v %v."), "", chtEncounterPlace(article, encounter.Type.Name())), animation)
          return true
      }
- 
+
 -    return game.confirmEncounter(yield, fmt.Sprintf("You have found %v %v. Scouts have spotted %v within the %v. Do you wish to enter?", article, encounter.Type.Name(), guardianName, encounter.Type.Name()), animation)
 +    return game.confirmEncounter(yield, fmt.Sprintf(font.TranslateFormat("You have found %v %v. Scouts have spotted %v within the %v. Do you wish to enter?"), "", chtEncounterPlace(article, encounter.Type.Name()), font.NounWithEnglish(guardianName), font.NounWithEnglish(encounter.Type.Name())), animation)
  }
- 
+
  func (game *Game) doEncounter(yield coroutine.YieldFunc, player *playerlib.Player, stack *playerlib.UnitStack, encounter *maplib.ExtraEncounter, mapUse *maplib.Map, x int, y int) combat.CombatState {
 @@ -4488,7 +4582,9 @@ func (game *Game) ApplyTreasure(yield coroutine.YieldFunc, player *playerlib.Pla
              case *TreasureMagicalItem:
@@ -2217,7 +2272,7 @@ index 44c64b8..b3618f5 100644
 @@ -4606,25 +4702,45 @@ func (game *Game) doCombat(yield coroutine.YieldFunc, attacker *playerlib.Player
      // do graphic combat only if a human is involved
      useHuman := attacker.IsHuman() || defender.IsHuman()
- 
+
 +    // #11 戰略戰鬥(全自動):開啟時人類參與的戰鬥也跳過戰術戰鬥畫面、直接自動結算(combat.Run),
 +    // 但仍保留戰後勝負/戰功結果畫面(useHuman 維持 true)→ 對應手冊「不必親自指揮、只被告知結果」。
 +    autoResolve := data.Settings.StrategicCombatOnly && (attacker.IsHuman() || defender.IsHuman())
@@ -2228,7 +2283,7 @@ index 44c64b8..b3618f5 100644
          army := combat.Army{
              Player: player,
          }
- 
+
 +        added := 0
 +        var filtered []units.StackUnit
          for _, unit := range stack.Units() {
@@ -2238,14 +2293,14 @@ index 44c64b8..b3618f5 100644
 +                    filtered = append(filtered, unit)
                      continue
                  }
- 
+
                  // dont add sailing units to non-water combat
                  if landscape != combat.CombatLandscapeWater && unit.IsSailing() {
 +                    filtered = append(filtered, unit)
                      continue
                  }
              }
- 
+
              army.AddUnit(unit)
 +            added += 1
 +        }
@@ -2258,28 +2313,28 @@ index 44c64b8..b3618f5 100644
 +                army.AddUnit(unit)
 +            }
          }
- 
+
          return &army
 @@ -4663,7 +4779,7 @@ func (game *Game) doCombat(yield coroutine.YieldFunc, attacker *playerlib.Player
- 
+
      popCombatScreen := false
- 
+
 -    if useHuman || game.WatchMode {
 +    if (useHuman && !autoResolve) || game.WatchMode {
          defer mouse.Mouse.SetImage(game.MouseData.Normal)
- 
+
          controllingPlayer := optional.Of[combat.ArmyPlayer](game.Model.GetHumanPlayer())
 @@ -5084,7 +5200,7 @@ func (game *Game) makeTranquilityFizzleUI(tranquilityOwner *playerlib.Player, ca
- 
+
      textOffset := 70
- 
+
 -    wrappedText := fonts.Font.CreateWrappedText(float64(left.Bounds().Dx() - textOffset), 1, fmt.Sprintf("%v Tranquility spell has caused %v's %v spell to fizzle.", owner, caster.Wizard.Name, spell.Name))
 +    wrappedText := fonts.Font.CreateWrappedText(float64(left.Bounds().Dx() - textOffset), 1, fmt.Sprintf(font.TranslateFormat("%v Tranquility spell has caused %v's %v spell to fizzle."), owner, caster.Wizard.Name, spell.Name))
- 
+
      rect := image.Rect(0, 0, left.Bounds().Dx() + right.Bounds().Dx(), left.Bounds().Dy()).Add(image.Pt(uiX, uiY))
      group.AddElement(&uilib.UIElement{
 @@ -5176,50 +5292,50 @@ func (game *Game) ShowTaxCollectorUI(cornerX int, cornerY int){
- 
+
      taxes := []uilib.Selection{
          uilib.Selection{
 -            Name: selected("0 gold, 0% unrest", player.TaxRate.IsZero()),
@@ -2331,28 +2386,29 @@ index 44c64b8..b3618f5 100644
              },
          },
      }
- 
+
 -    game.HudUI.AddElements(uilib.MakeSelectionUI(game.HudUI, game.Cache, &game.ImageCache, cornerX, cornerY, "Tax Per Population", taxes, true))
 +    game.HudUI.AddElements(uilib.MakeSelectionUI(game.HudUI, game.Cache, &game.ImageCache, cornerX, cornerY, font.TranslateFormat("Tax Per Population"), taxes, true))
  }
- 
+
  func (game *Game) ShowApprenticeUI(yield coroutine.YieldFunc, player *playerlib.Player){
 @@ -5644,7 +5760,7 @@ func (game *Game) doPlanarTraval() {
                  err := game.PlaneShift(activeStack, player)
                  if err != nil {
                      select {
 -                        case game.Events<- &GameEventNotice{Message: fmt.Sprintf("The selected units cannot planar travel at this location.")}:
-+                        case game.Events<- &GameEventNotice{Message: fmt.Sprintf(font.TranslateFormat("The selected units cannot planar travel at this location."))}:
++                        case game.Events<- &GameEventNotice{Message: font.TranslateFormat("The selected units cannot planar travel at this location.")}:
                          default:
                      }
                  } else {
-@@ -5705,6 +5821,25 @@ func (game *Game) DumpInfo(x int, y int) {
+@@ -5705,6 +5821,26 @@ func (game *Game) DumpInfo(x int, y int) {
      }
  }
- 
+
 +// chtButtonLabel:中文化共用疊字 — 在烘進圖的按鈕上先填深色擦掉英文 (保留外框),
 +// 再用 InfoFontYellow 疊銳利中文 (rule 81:CJK 用 font 畫在高解析緩衝)。
 +func (game *Game) chtButtonLabel(screen *ebiten.Image, rect image.Rectangle, img *ebiten.Image, label string) {
++    if font.Language() == "en" { return }
 +    fnt := game.Fonts.ChtMenuFont
 +    if label == "" || game.Fonts == nil || fnt == nil || img == nil {
 +        return
@@ -2372,9 +2428,9 @@ index 44c64b8..b3618f5 100644
  func (game *Game) MakeHudUI() *uilib.UI {
      type TrackKey struct {
          Key ebiten.Key
-@@ -5815,6 +5950,9 @@ func (game *Game) MakeHudUI() *uilib.UI {
+@@ -5815,6 +5951,9 @@ func (game *Game) MakeHudUI() *uilib.UI {
      ui.AddGroup(group)
- 
+
      // onClick - true to perform the action when the left click occurs, false to perform the action when the left click is released
 +    // 中文化:頂部選單按鈕 (main.lbx 1-7) 是烘進圖的英文,用 font 疊中文 (高解析緩衝內,銳利)
 +    chtHudMenu := map[int]string{1: "遊戲", 2: "法術", 3: "軍隊", 4: "城市", 5: "魔法", 6: "資訊", 7: "位面"}
@@ -2382,7 +2438,7 @@ index 44c64b8..b3618f5 100644
      makeButton := func(lbxIndex int, x int, y int, onClick bool, action func()) *uilib.UIElement {
          buttons, _ := game.ImageCache.GetImages("main.lbx", lbxIndex)
          rect := image.Rect(x, y, x + buttons[0].Bounds().Dx(), y + buttons[0].Bounds().Dy())
-@@ -5853,6 +5991,9 @@ func (game *Game) MakeHudUI() *uilib.UI {
+@@ -5853,6 +5992,9 @@ func (game *Game) MakeHudUI() *uilib.UI {
                  options.GeoM.Translate(float64(rect.Min.X), float64(rect.Min.Y))
                  options.ColorScale.ScaleWithColorScale(colorScale)
                  scale.DrawScaled(screen, buttons[index], &options)
@@ -2392,7 +2448,16 @@ index 44c64b8..b3618f5 100644
              },
          }
      }
-@@ -6145,6 +6286,7 @@ func (game *Game) MakeHudUI() *uilib.UI {
+@@ -6037,7 +6179,7 @@ func (game *Game) MakeHudUI() *uilib.UI {
+                                 var matrix colorm.ColorM
+                                 patrolOptions.GeoM = scale.ScaleGeom(options.GeoM)
+                                 matrix.ChangeHSV(0, 0, 1)
+-                                colorm.DrawImage(screen, unitImage, matrix, &patrolOptions)
++                                scale.DrawTinted(screen, unitImage, matrix, patrolOptions)
+                             } else {
+                                 scale.DrawScaled(screen, unitImage, &options)
+                             }
+@@ -6145,6 +6287,7 @@ func (game *Game) MakeHudUI() *uilib.UI {
                      options.ColorScale.ScaleWithColorScale(colorScale)
                      options.GeoM.Translate(float64(doneRect.Min.X), float64(doneRect.Min.Y))
                      scale.DrawScaled(screen, doneImages[doneIndex], &options)
@@ -2400,7 +2465,7 @@ index 44c64b8..b3618f5 100644
                  },
                  Inside: func(this *uilib.UIElement, x int, y int){
                      doneCounter += 1
-@@ -6185,6 +6327,7 @@ func (game *Game) MakeHudUI() *uilib.UI {
+@@ -6185,6 +6328,7 @@ func (game *Game) MakeHudUI() *uilib.UI {
                      options.GeoM.Translate(float64(patrolRect.Min.X), float64(patrolRect.Min.Y))
                      options.ColorScale.ScaleWithColorScale(colorScale)
                      scale.DrawScaled(screen, patrolImages[patrolIndex], &options)
@@ -2408,7 +2473,7 @@ index 44c64b8..b3618f5 100644
                  },
                  Inside: func(this *uilib.UIElement, x int, y int){
                      patrolCounter += 1
-@@ -6229,6 +6372,7 @@ func (game *Game) MakeHudUI() *uilib.UI {
+@@ -6229,6 +6373,7 @@ func (game *Game) MakeHudUI() *uilib.UI {
                      options.GeoM.Translate(float64(waitRect.Min.X), float64(waitRect.Min.Y))
                      options.ColorScale.ScaleWithColorScale(colorScale)
                      scale.DrawScaled(screen, waitImages[waitIndex], &options)
@@ -2416,9 +2481,9 @@ index 44c64b8..b3618f5 100644
                  },
                  Inside: func(this *uilib.UIElement, x int, y int){
                      waitCounter += 1
-@@ -6310,6 +6454,14 @@ func (game *Game) MakeHudUI() *uilib.UI {
+@@ -6310,6 +6455,14 @@ func (game *Game) MakeHudUI() *uilib.UI {
                      }
- 
+
                      colorm.DrawImage(screen, use, matrix, &options)
 +
 +                    buildLabel := "建造"
@@ -2431,18 +2496,18 @@ index 44c64b8..b3618f5 100644
                  },
                  Inside: func(this *uilib.UIElement, x int, y int){
                      buildCounter += 1
-@@ -6364,7 +6516,7 @@ func (game *Game) MakeHudUI() *uilib.UI {
+@@ -6364,7 +6517,7 @@ func (game *Game) MakeHudUI() *uilib.UI {
          elements = append(elements, &uilib.UIElement{
              Draw: func(element *uilib.UIElement, screen *ebiten.Image){
                  if !minMoves.IsZero() {
 -                    game.Fonts.WhiteFont.PrintOptions(screen, 246, 167, font.FontOptions{DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf("Moves:%v", minMoves.ToFloat()))
 +                    game.Fonts.WhiteFont.PrintOptions(screen, 246, 167, font.FontOptions{DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("Moves:%v"), minMoves.ToFloat()))
- 
+
                      sailingIcon, _ := game.ImageCache.GetImage("main.lbx", 18, 0)
                      swimmingIcon, _ := game.ImageCache.GetImage("main.lbx", 19, 0)
-@@ -6474,21 +6626,21 @@ func (game *Game) MakeHudUI() *uilib.UI {
+@@ -6474,21 +6627,21 @@ func (game *Game) MakeHudUI() *uilib.UI {
                      normalOptions := font.FontOptions{Justify: font.FontJustifyCenter, Options: &options, Scale: scale.ScaleAmount}
- 
+
                      if goldPerTurn < 0 {
 -                        game.Fonts.InfoFontRed.PrintOptions(screen, 278, 103, negativeOptions, fmt.Sprintf("%v Gold", goldPerTurn))
 +                        game.Fonts.InfoFontRed.PrintOptions(screen, 278, 103, negativeOptions, fmt.Sprintf(font.TranslateFormat("%v Gold"), goldPerTurn))
@@ -2450,7 +2515,7 @@ index 44c64b8..b3618f5 100644
 -                        game.Fonts.InfoFontYellow.PrintOptions(screen, 278, 103, normalOptions, fmt.Sprintf("%v Gold", goldPerTurn))
 +                        game.Fonts.InfoFontYellow.PrintOptions(screen, 278, 103, normalOptions, fmt.Sprintf(font.TranslateFormat("%v Gold"), goldPerTurn))
                      }
- 
+
                      if foodPerTurn < 0 {
 -                        game.Fonts.InfoFontRed.PrintOptions(screen, 278, 135, negativeOptions, fmt.Sprintf("%v Food", foodPerTurn))
 +                        game.Fonts.InfoFontRed.PrintOptions(screen, 278, 135, negativeOptions, fmt.Sprintf(font.TranslateFormat("%v Food"), foodPerTurn))
@@ -2458,7 +2523,7 @@ index 44c64b8..b3618f5 100644
 -                        game.Fonts.InfoFontYellow.PrintOptions(screen, 278, 135, normalOptions, fmt.Sprintf("%v Food", foodPerTurn))
 +                        game.Fonts.InfoFontYellow.PrintOptions(screen, 278, 135, normalOptions, fmt.Sprintf(font.TranslateFormat("%v Food"), foodPerTurn))
                      }
- 
+
                      if manaPerTurn < 0 {
 -                        game.Fonts.InfoFontRed.PrintOptions(screen, 278, 167, negativeOptions, fmt.Sprintf("%v Mana", manaPerTurn))
 +                        game.Fonts.InfoFontRed.PrintOptions(screen, 278, 167, negativeOptions, fmt.Sprintf(font.TranslateFormat("%v Mana"), manaPerTurn))
@@ -2466,25 +2531,25 @@ index 44c64b8..b3618f5 100644
 -                        game.Fonts.InfoFontYellow.PrintOptions(screen, 278, 167, normalOptions, fmt.Sprintf("%v Mana", manaPerTurn))
 +                        game.Fonts.InfoFontYellow.PrintOptions(screen, 278, 167, normalOptions, fmt.Sprintf(font.TranslateFormat("%v Mana"), manaPerTurn))
                      }
- 
+
                      if conjunction != "" {
-@@ -6534,13 +6686,13 @@ func (game *Game) MakeHudUI() *uilib.UI {
- 
+@@ -6534,13 +6687,13 @@ func (game *Game) MakeHudUI() *uilib.UI {
+
      elements = append(elements, &uilib.UIElement{
          Draw: func(element *uilib.UIElement, screen *ebiten.Image){
 -            game.Fonts.WhiteFont.PrintOptions(screen, 276, 68, font.FontOptions{Justify: font.FontJustifyRight, DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf("%v GP", game.Model.GetHumanPlayer().Gold))
 +            game.Fonts.WhiteFont.PrintOptions(screen, 276, 68, font.FontOptions{Justify: font.FontJustifyRight, DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("%v GP"), game.Model.GetHumanPlayer().Gold))
          },
      })
- 
+
      elements = append(elements, &uilib.UIElement{
          Draw: func(element *uilib.UIElement, screen *ebiten.Image){
 -            game.Fonts.WhiteFont.PrintOptions(screen, 314, 68, font.FontOptions{Justify: font.FontJustifyRight, DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf("%v MP", game.Model.GetHumanPlayer().Mana))
 +            game.Fonts.WhiteFont.PrintOptions(screen, 314, 68, font.FontOptions{Justify: font.FontJustifyRight, DropShadow: true, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("%v MP"), game.Model.GetHumanPlayer().Mana))
          },
      })
- 
-@@ -6738,7 +6890,7 @@ func (game *Game) DisbandUnits(player *playerlib.Player) []string {
+
+@@ -6738,7 +6891,7 @@ func (game *Game) DisbandUnits(player *playerlib.Player) []string {
                  // disband the unit for the right reason
                  if goldIssue && unit.GetUpkeepGold() > 0 {
                      log.Printf("Disband %v due to lack of gold", unit)
@@ -2493,8 +2558,8 @@ index 44c64b8..b3618f5 100644
                      player.RemoveUnit(unit)
                      disbanded = true
                      break
-@@ -6746,7 +6898,7 @@ func (game *Game) DisbandUnits(player *playerlib.Player) []string {
- 
+@@ -6746,7 +6899,7 @@ func (game *Game) DisbandUnits(player *playerlib.Player) []string {
+
                  if foodIssue && unit.GetUpkeepFood() > 0 {
                      log.Printf("Disband %v due to lack of food", unit)
 -                    disbandedMessages = append(disbandedMessages, fmt.Sprintf("%v disbanded due to lack of food", unit.GetName()))
@@ -2502,8 +2567,8 @@ index 44c64b8..b3618f5 100644
                      player.RemoveUnit(unit)
                      disbanded = true
                      break
-@@ -6754,7 +6906,7 @@ func (game *Game) DisbandUnits(player *playerlib.Player) []string {
- 
+@@ -6754,7 +6907,7 @@ func (game *Game) DisbandUnits(player *playerlib.Player) []string {
+
                  if manaIssue && unit.GetUpkeepMana() > 0 {
                      log.Printf("Disband %v due to lack of mana", unit)
 -                    disbandedMessages = append(disbandedMessages, fmt.Sprintf("%v disbanded due to lack of mana", unit.GetName()))
@@ -2511,9 +2576,9 @@ index 44c64b8..b3618f5 100644
                      player.RemoveUnit(unit)
                      disbanded = true
                      break
-@@ -6956,9 +7108,12 @@ func (game *Game) StartPlayerTurn(player *playerlib.Player) {
+@@ -6956,9 +7109,12 @@ func (game *Game) StartPlayerTurn(player *playerlib.Player) {
          player.Mana -= manaSpent
- 
+
          if spellCost <= player.CastingSpellProgress {
 +            castedSpell := player.CastingSpell
              game.doCastSpell(player, player.CastingSpell)
@@ -2523,17 +2588,17 @@ index 44c64b8..b3618f5 100644
 +            game.maybeNotifySpellCast(player, castedSpell)
          }
      }
- 
-@@ -7020,7 +7175,7 @@ func (game *Game) StartPlayerTurn(player *playerlib.Player) {
- 
+
+@@ -7020,7 +7176,7 @@ func (game *Game) StartPlayerTurn(player *playerlib.Player) {
+
                          scrollEvent := GameEventScroll{
                              Title: "CITY GROWTH",
 -                            Text: fmt.Sprintf("%v has %v to a population of %v.", city.Name, verb, city.Citizens()),
 +                            Text: fmt.Sprintf(font.TranslateFormat("%v has %v to a population of %v."), city.Name, verb, city.Citizens()),
                          }
- 
+
                          select {
-@@ -7032,7 +7187,7 @@ func (game *Game) StartPlayerTurn(player *playerlib.Player) {
+@@ -7032,7 +7188,7 @@ func (game *Game) StartPlayerTurn(player *playerlib.Player) {
                      removeCities = append(removeCities, city)
                      if player.IsHuman() {
                          select {
@@ -2542,7 +2607,7 @@ index 44c64b8..b3618f5 100644
                              default:
                          }
                      }
-@@ -7051,14 +7206,14 @@ func (game *Game) StartPlayerTurn(player *playerlib.Player) {
+@@ -7051,14 +7207,14 @@ func (game *Game) StartPlayerTurn(player *playerlib.Player) {
                      removeCities = append(removeCities, city)
                      if player.IsHuman() {
                          select {
@@ -2559,8 +2624,8 @@ index 44c64b8..b3618f5 100644
                              default:
                          }
                      }
-@@ -7521,6 +7676,17 @@ func (game *Game) DoNextTurn(){
- 
+@@ -7521,6 +7677,17 @@ func (game *Game) DoNextTurn(){
+
          if player.Wizard.Banner != data.BannerBrown {
              game.StartPlayerTurn(player)
 +
@@ -2577,13 +2642,22 @@ index 44c64b8..b3618f5 100644
          } else {
              // neutral enemies should reset their moves each turn
              for _, stack := range player.Stacks {
+@@ -7891,7 +8058,7 @@ func (overworld *Overworld) DrawOverworld(screen *ebiten.Image, geom ebiten.GeoM
+                         var matrix colorm.ColorM
+                         patrolOptions.GeoM = scale.ScaleGeom(options.GeoM)
+                         matrix.ChangeHSV(0, 0, 1)
+-                        colorm.DrawImage(screen, pic, matrix, &patrolOptions)
++                        scale.DrawTinted(screen, pic, matrix, patrolOptions)
+                     } else {
+                         scale.DrawScaled(screen, pic, &options)
+                     }
 diff --git a/game/magic/game/hero.go b/game/magic/game/hero.go
-index 0a73645..be15591 100644
+index 0a73645..ce83e6a 100644
 --- a/game/magic/game/hero.go
 +++ b/game/magic/game/hero.go
 @@ -59,10 +59,10 @@ func MakeHireHeroScreenUI(cache *lbx.LbxCache, ui *uilib.UI, hero *herolib.Hero,
      getAlpha := ui.MakeFadeIn(fadeSpeed)
- 
+
      hireText := "Hire"
 -    titleText := fmt.Sprintf("Hero for Hire: %v gold", goldToHire)
 +    titleText := fmt.Sprintf("雇用英雄: %v 金幣", goldToHire)
@@ -2592,19 +2666,28 @@ index 0a73645..be15591 100644
 -        titleText = "Hero Summoned"
 +        titleText = "英雄召喚"
      }
- 
+
      uiGroup := uilib.MakeGroup()
+@@ -133,7 +133,7 @@ func MakeHireHeroScreenUI(cache *lbx.LbxCache, ui *uilib.UI, hero *herolib.Hero,
+     statsOptions.GeoM.Translate(float64(31), float64(6))
+     statsOptions.GeoM.Translate(float64(10), float64(50))
+
+-    uiGroup.AddElements(unitview.CreateUnitInfoStatsElements(&imageCache, hero, 15, fonts.DescriptionFont, fonts.SmallFont, statsOptions, &getAlpha, background, 1))
++    uiGroup.AddElements(unitview.CreateUnitInfoStatsElements(uiGroup, &imageCache, hero, 15, fonts.DescriptionFont, fonts.SmallFont, statsOptions, &getAlpha, background, 1))
+
+     uiGroup.AddElements(unitview.MakeUnitAbilitiesElements(uiGroup, cache, &imageCache, hero, fonts.MediumFont, 40, 124, &ui.Counter, 1, &getAlpha, true, 0, false))
+
 @@ -334,7 +334,7 @@ func (game *Game) showHeroLevelUpPopup(yield coroutine.YieldFunc, hero *herolib.
          scale.DrawScaled(screen, portrait, &options)
- 
+
          // text
 -        fonts.TitleFont.PrintOptions(screen, left + float64(48), top + float64(10), font.FontOptions{Options: &options, Scale: scale.ScaleAmount}, fmt.Sprintf("%v has made a level.", hero.Name))
 +        fonts.TitleFont.PrintOptions(screen, left + float64(48), top + float64(10), font.FontOptions{Options: &options, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("%v has made a level."), hero.Name))
- 
+
          // stats progression
          for index, progression := range hero.GetBaseProgression() {
 diff --git a/game/magic/game/mercenaries.go b/game/magic/game/mercenaries.go
-index 35b59fc..fc2f8c3 100644
+index 35b59fc..c5bec09 100644
 --- a/game/magic/game/mercenaries.go
 +++ b/game/magic/game/mercenaries.go
 @@ -21,6 +21,7 @@ type MercenariesFonts struct {
@@ -2613,7 +2696,7 @@ index 35b59fc..fc2f8c3 100644
      OkDismissFont *font.Font
 +    ChtFont *font.Font // 中文化按鈕疊字用 NormalYellow
  }
- 
+
  func MakeMercenariesFonts(cache *lbx.LbxCache) *MercenariesFonts {
 @@ -35,6 +36,7 @@ func MakeMercenariesFonts(cache *lbx.LbxCache) *MercenariesFonts {
          SmallFont: loader(fontslib.SmallWhite),
@@ -2622,7 +2705,16 @@ index 35b59fc..fc2f8c3 100644
 +        ChtFont:   loader(fontslib.NormalYellow),
      }
  }
- 
+
+@@ -89,7 +91,7 @@ func MakeHireMercenariesScreenUI(cache *lbx.LbxCache, ui *uilib.UI, unit *units.
+     statsOptions.GeoM.Translate(float64(31), float64(6))
+     statsOptions.GeoM.Translate(float64(10), float64(50))
+
+-    uiGroup.AddElements(unitview.CreateUnitInfoStatsElements(&imageCache, unit, 15, fonts.DescriptionFont, fonts.SmallFont, statsOptions, &getAlpha, background, 1))
++    uiGroup.AddElements(unitview.CreateUnitInfoStatsElements(uiGroup, &imageCache, unit, 15, fonts.DescriptionFont, fonts.SmallFont, statsOptions, &getAlpha, background, 1))
+
+     uiGroup.AddElements(unitview.MakeUnitAbilitiesElements(uiGroup, cache, &imageCache, unit, fonts.MediumFont, 40, 124, &ui.Counter, 1, &getAlpha, false, 0, false))
+
 @@ -131,10 +133,8 @@ func MakeHireMercenariesScreenUI(cache *lbx.LbxCache, ui *uilib.UI, unit *units.
              options.GeoM.Translate(float64(hireRect.Min.X), float64(hireRect.Min.Y))
              options.ColorScale.ScaleAlpha(getAlpha())
@@ -2635,7 +2727,7 @@ index 35b59fc..fc2f8c3 100644
 +            util.ChtLabel(screen, hireRect, buttonBackgrounds[hireIndex], fonts.ChtFont, "雇用")
          },
      })
- 
+
 @@ -161,10 +161,8 @@ func MakeHireMercenariesScreenUI(cache *lbx.LbxCache, ui *uilib.UI, unit *units.
              options.GeoM.Translate(float64(rejectRect.Min.X), float64(rejectRect.Min.Y))
              options.ColorScale.ScaleAlpha(getAlpha())
@@ -2648,11 +2740,11 @@ index 35b59fc..fc2f8c3 100644
 +            util.ChtLabel(screen, rejectRect, buttonBackgrounds[rejectIndex], fonts.ChtFont, "拒絕")
          },
      })
- 
+
 @@ -178,9 +176,10 @@ func MakeHireMercenariesScreenUI(cache *lbx.LbxCache, ui *uilib.UI, unit *units.
              options.ColorScale.ScaleAlpha(getAlpha())
              scale.DrawScaled(screen, banner, &options)
- 
+
 -            message := fmt.Sprintf("Mercenaries for Hire: %v gold", goldToHire)
 +            // 中文化:傭兵橫幅標題 (hire.lbx 烘字已蓋住;用 OkDismissFont 疊中文)
 +            message := fmt.Sprintf("雇用傭兵: %v 金幣", goldToHire)
@@ -3232,26 +3324,35 @@ index f429e7b..0153ead 100644
  
      return improvements
 diff --git a/game/magic/inputmanager/input.go b/game/magic/inputmanager/input.go
-index d7124d7..6f83a22 100644
+index d7124d7..f614d00 100644
 --- a/game/magic/inputmanager/input.go
 +++ b/game/magic/inputmanager/input.go
 @@ -5,6 +5,7 @@ import (
- 
+
      "github.com/hajimehoshi/ebiten/v2"
      "github.com/hajimehoshi/ebiten/v2/inpututil"
 +    "github.com/kazzmir/master-of-magic/game/magic/scale"
  )
- 
+
  type InputManager struct {
 @@ -39,7 +40,7 @@ func (manager *InputManager) Update() {
      manager.rightClick = false
- 
+
      if manager.lastTouchX == 0 && manager.lastTouchY == 0 {
 -        manager.mouseX, manager.mouseY = ebiten.CursorPosition()
 +        manager.mouseX, manager.mouseY = scale.CursorPosition()
      }
- 
+
      if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+@@ -57,7 +58,7 @@ func (manager *InputManager) Update() {
+     pressedTouchIds := inpututil.AppendJustPressedTouchIDs(nil)
+     if len(pressedTouchIds) > 0 {
+         touchId := pressedTouchIds[0]
+-        manager.lastTouchX, manager.lastTouchY = ebiten.TouchPosition(touchId)
++        manager.lastTouchX, manager.lastTouchY = scale.GamePosition(ebiten.TouchPosition(touchId))
+         manager.touchStartTime = manager.Counter
+     }
+
 diff --git a/game/magic/inputmanager/input_default.go b/game/magic/inputmanager/input_default.go
 index 93061ba..19a05bc 100644
 --- a/game/magic/inputmanager/input_default.go
@@ -3426,68 +3527,87 @@ index 07d2243..009cc90 100644
                      }
                  },
 diff --git a/game/magic/main.go b/game/magic/main.go
-index 4d2b7f7..f83e42d 100644
+index 4d2b7f7..c58d965 100644
 --- a/game/magic/main.go
 +++ b/game/magic/main.go
-@@ -14,6 +14,7 @@ import (
+@@ -4,6 +4,7 @@ import (
+     "log"
+     "fmt"
+     "flag"
++    "github.com/kazzmir/master-of-magic/lib/font"
+     "io"
+     "errors"
+     "math"
+@@ -14,6 +15,7 @@ import (
      "compress/gzip"
      "encoding/json"
      "image"
 +    _ "embed"
      // "image/color"
- 
+
      // for trace/pprof
-@@ -64,6 +65,9 @@ type MagicGame struct {
+@@ -57,13 +59,19 @@ import (
+
+ type DrawFunc func(*ebiten.Image)
+
++var buildVersion = "dev"
++
+ type MagicGame struct {
++    toolbar desktopToolbar
+     Cache *lbx.LbxCache
+
+     MainCoroutine *coroutine.Coroutine
      Drawer DrawFunc
- 
+
      Music *musiclib.Music
 +
 +    RuleSet data.RuleSet // 中文化 fork:規則組 (主選單切換,seed 進新局 NewGameSettings)
 +    SkipIntro bool       // 中文化 fork:-skipintro 跳過長片頭 (測試 + 玩家 QoL)
  }
- 
+
  func randomChoose[T any](choices... T) T {
-@@ -110,6 +114,7 @@ func runNewGame(yield coroutine.YieldFunc, game *MagicGame) (bool, setup.NewGame
+@@ -110,6 +118,7 @@ func runNewGame(yield coroutine.YieldFunc, game *MagicGame) (bool, setup.NewGame
          state = newGame.Update()
      }
- 
+
 +    newGame.Settings.RuleSet = game.RuleSet // 中文化 fork:帶入主選單所選規則組
      return state == setup.NewGameStateCancel, newGame.Settings
  }
- 
-@@ -130,7 +135,7 @@ func runNewWizard(yield coroutine.YieldFunc, game *MagicGame) (bool, setup.Wizar
+
+@@ -130,7 +139,7 @@ func runNewWizard(yield coroutine.YieldFunc, game *MagicGame) (bool, setup.Wizar
  }
- 
+
  func runMainMenu(yield coroutine.YieldFunc, game *MagicGame, gameLoader *OriginalGameLoader) (*gamelib.Game, mainview.MainScreenState) {
 -    menu := mainview.MakeMainScreen(game.Cache, gameLoader, game.Music)
 +    menu := mainview.MakeMainScreen(game.Cache, gameLoader, game.Music, &game.RuleSet)
- 
+
      game.Drawer = func(screen *ebiten.Image) {
          menu.Draw(screen)
-@@ -662,6 +667,7 @@ func startQuickGame(yield coroutine.YieldFunc, game *MagicGame, gameLoader *Orig
+@@ -662,6 +671,7 @@ func startQuickGame(yield coroutine.YieldFunc, game *MagicGame, gameLoader *Orig
          Difficulty: data.DifficultyAverage,
          Magic: data.MagicSettingNormal,
          LandSize: rand.N(3),
 +        RuleSet: game.RuleSet, // 中文化 fork:帶入主選單所選規則組
      }
- 
+
      spells, err := spellbook.ReadSpellsFromCache(game.Cache)
-@@ -712,7 +718,9 @@ func runGame(yield coroutine.YieldFunc, game *MagicGame, dataPath string, startG
- 
+@@ -712,7 +722,9 @@ func runGame(yield coroutine.YieldFunc, game *MagicGame, dataPath string, startG
+
      if loadSave == "" {
          game.Music.PlaySong(musiclib.SongIntro)
 -        runIntro(yield, game)
 +        if !game.SkipIntro {
 +            runIntro(yield, game)
 +        }
- 
+
          yield()
- 
-@@ -816,7 +824,15 @@ func NewMagicGame(dataPath string, startGame bool, loadSave string, enableMusic
+
+@@ -816,12 +828,21 @@ func NewMagicGame(dataPath string, startGame bool, loadSave string, enableMusic
      return game, nil
  }
- 
+
 -func (game *MagicGame) Update() error {
+-    inputmanager.Update()
 +func (game *MagicGame) Update() (updateErr error) {
 +    // 閃退 log:攔截遊戲迴圈 panic,寫下堆疊後 re-panic(維持原崩潰行為,只多一份可回收現場)。
 +    defer func() {
@@ -3496,13 +3616,19 @@ index 4d2b7f7..f83e42d 100644
 +            panic(r)
 +        }
 +    }()
-+
-     inputmanager.Update()
- 
+
      if ebiten.IsWindowBeingClosed() {
-@@ -836,12 +852,76 @@ func (game *MagicGame) Update() error {
+         game.MainCoroutine.Stop()
++    } else if game.toolbar.update() {
++        return nil
+     }
++    inputmanager.Update()
+
+     err := game.MainCoroutine.Run()
+     if err != nil {
+@@ -836,21 +857,82 @@ func (game *MagicGame) Update() error {
  }
- 
+
  func (game *MagicGame) Layout(outsideWidth int, outsideHeight int) (int, int) {
 -    return scale.Scale2(data.ScreenWidth, data.ScreenHeight)
 +    w, h := scale.Scale2(data.ScreenWidth, data.ScreenHeight)
@@ -3510,7 +3636,7 @@ index 4d2b7f7..f83e42d 100644
 +    if data.Settings.DosAspect {
 +        h = int(float64(h) * data.DosAspectStretch)
 +    }
-+    return w, h
++    return w, h + toolbarHeight
 +}
 +
 +// DOS 原版觀感 / CRT shader 共用的離屏緩衝(遊戲以未拉伸的 960×600 畫進這裡,再後製貼到實際畫面)。
@@ -3529,10 +3655,13 @@ index 4d2b7f7..f83e42d 100644
 +    }
 +    crtShader = shader
  }
- 
+
  func (game *MagicGame) Draw(screen *ebiten.Image) {
      // screen.Fill(color.RGBA{0x80, 0xa0, 0xc0, 0xff})
- 
+
+-    if game.Drawer != nil {
+-        game.Drawer(screen)
+-    }
 +    // 閃退 log:攔截繪製 panic,寫下堆疊後 re-panic。
 +    defer func() {
 +        if r := recover(); r != nil {
@@ -3540,11 +3669,12 @@ index 4d2b7f7..f83e42d 100644
 +            panic(r)
 +        }
 +    }()
-+
+
+-    mouse.Mouse.Draw(screen)
 +    useCrt := data.Settings.CrtShader && crtShader != nil
 +    // DOS 原版觀感(Y×1.2)或 CRT shader 都先把遊戲畫到未拉伸的離屏 buffer,再做後製。
 +    // 遊戲邏輯/座標完全不變;DOS 長寬比的輸入座標已在 scale.CursorPosition 校正,CRT 只改顏色不需校正。
-+    if data.Settings.DosAspect || useCrt {
++    {
 +        ow, oh := scale.Scale2(data.ScreenWidth, data.ScreenHeight)
 +        if dosOffscreen == nil || dosOffscreen.Bounds().Dx() != ow || dosOffscreen.Bounds().Dy() != oh {
 +            dosOffscreen = ebiten.NewImage(ow, oh)
@@ -3553,7 +3683,7 @@ index 4d2b7f7..f83e42d 100644
 +        if game.Drawer != nil {
 +            game.Drawer(dosOffscreen)
 +        }
-+        mouse.Mouse.Draw(dosOffscreen)
++        if !game.toolbar.pointer { mouse.Mouse.Draw(dosOffscreen) }
 +
 +        if useCrt {
 +            // CRT 後製:用 shader 把離屏畫到螢幕。若同時開 DOS 長寬比,GeoM 再做 Y×1.2。
@@ -3562,6 +3692,7 @@ index 4d2b7f7..f83e42d 100644
 +            if data.Settings.DosAspect {
 +                op.GeoM.Scale(1, data.DosAspectStretch)
 +            }
++            op.GeoM.Translate(0, toolbarHeight)
 +            op.Uniforms = map[string]any{
 +                "Scanlines": float32(data.ScreenHeight), // 模擬原版 200 條掃描線(非離屏高度,避免摩爾紋)
 +            }
@@ -3569,24 +3700,21 @@ index 4d2b7f7..f83e42d 100644
 +        } else {
 +            // 只開 DOS 長寬比:直接 Y×1.2 貼出。
 +            options := &ebiten.DrawImageOptions{}
-+            options.GeoM.Scale(1, data.DosAspectStretch)
++            if data.Settings.DosAspect { options.GeoM.Scale(1, data.DosAspectStretch) }
++            options.GeoM.Translate(0, toolbarHeight)
 +            screen.DrawImage(dosOffscreen, options)
 +        }
-+        return
 +    }
-+
-     if game.Drawer != nil {
-         game.Drawer(screen)
-     }
-@@ -851,6 +931,7 @@ func (game *MagicGame) Draw(screen *ebiten.Image) {
- 
++    game.toolbar.draw(screen)
+ }
+
  func main() {
      log.SetFlags(log.Ldate | log.Lshortfile | log.Lmicroseconds)
 +    setupCrashLog() // 把 log 落到持久檔 + 之後 Update/Draw 的 panic 會被記錄
- 
+
      var dataPath string
      var startGame bool
-@@ -858,6 +939,12 @@ func main() {
+@@ -858,6 +940,12 @@ func main() {
      var enableMusic bool
      var loadSave string
      var watchMode bool
@@ -3599,15 +3727,33 @@ index 4d2b7f7..f83e42d 100644
      flag.StringVar(&dataPath, "data", "", "path to master of magic lbx data files. Give either a directory or a zip file. Data is searched for in the current directory if not given.")
      flag.BoolVar(&enableMusic, "music", true, "enable music playback")
      flag.BoolVar(&startGame, "start", false, "start the game immediately with a random wizard")
-@@ -880,6 +967,7 @@ func main() {
- 
+@@ -865,6 +953,7 @@ func main() {
+     flag.StringVar(&loadSave, "load", "", "load a saved game from the given file and start immediately")
+     flag.BoolVar(&watchMode, "watch", false, "run in watch mode, where you can watch the AI play against itself (no human players)")
+     flag.Parse()
++    font.LoadLanguage()
+
+     if trace {
+         go func() {
+@@ -873,13 +962,15 @@ func main() {
+         }()
+     }
+
+-    ebiten.SetWindowSize(data.ScreenWidth * 4, data.ScreenHeight * 4)
+-    ebiten.SetWindowTitle("magic")
++    scale.ViewportTop = toolbarHeight
++    ebiten.SetWindowSize(data.ScreenWidth * 4, data.ScreenHeight * 4 + toolbarHeight*4/3)
++    ebiten.SetWindowTitle("Master of Magic " + buildVersion)
+     ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
+     ebiten.SetWindowClosingHandled(true)
+
      audio.Initialize()
      mouse.Initialize()
 +    loadCrtShader()
- 
+
      ebiten.SetCursorMode(ebiten.CursorModeHidden)
- 
-@@ -893,6 +981,13 @@ func main() {
+
+@@ -893,6 +984,13 @@ func main() {
          log.Printf("Error: unable to load game: %v", err)
          return
      }
@@ -3618,7 +3764,7 @@ index 4d2b7f7..f83e42d 100644
 +    if crtShaderFlag {
 +        data.Settings.CrtShader = true
 +    }
- 
+
      err = ebiten.RunGame(game)
      if err != nil {
 diff --git a/game/magic/main_crashlog.go b/game/magic/main_crashlog.go
@@ -3686,7 +3832,7 @@ index 0000000..0c8783e
 +    }
 +}
 diff --git a/game/magic/mainview/view.go b/game/magic/mainview/view.go
-index d306987..49a316b 100644
+index d306987..fccf05f 100644
 --- a/game/magic/mainview/view.go
 +++ b/game/magic/mainview/view.go
 @@ -49,9 +49,10 @@ type MainScreen struct {
@@ -3695,7 +3841,7 @@ index d306987..49a316b 100644
      Drawer func(screen *ebiten.Image)
 +    RuleSet *data.RuleSet // 中文化 fork:指向 app 層規則組,主選單切換鈕直接改它
  }
- 
+
 -func MakeMainScreen(cache *lbx.LbxCache, gameLoader gamemenu.GameLoader, music *musiclib.Music) *MainScreen {
 +func MakeMainScreen(cache *lbx.LbxCache, gameLoader gamemenu.GameLoader, music *musiclib.Music, ruleSet *data.RuleSet) *MainScreen {
      main := &MainScreen{
@@ -3707,12 +3853,21 @@ index d306987..49a316b 100644
          Events: make(chan MainScreenEvent, 10),
 +        RuleSet: ruleSet,
      }
- 
+
      main.Drawer = func(screen *ebiten.Image) {
-@@ -317,6 +319,66 @@ func (main *MainScreen) MakeUI() *uilib.UI {
+@@ -150,6 +152,8 @@ func (main *MainScreen) MakeUI() *uilib.UI {
+                     use = titleFontHighlight
+                 }
+
++                w := int(titleFont.MeasureTextWidth(helpName, 1))
++                element.Rect = image.Rect(cx-w/2, y, cx+(w+1)/2, y+titleFont.Height())
+                 use.PrintOptions(screen, float64(cx), float64(y), font.FontOptions{DropShadow: true, Scale: scale.ScaleAmount, Justify: font.FontJustifyCenter}, helpName)
+             },
+         }
+@@ -317,6 +321,75 @@ func (main *MainScreen) MakeUI() *uilib.UI {
          main.State = MainScreenStateQuit
      }))
- 
+
 +    // 中文化 fork:規則組切換 (重製原版 ↔ 經典強化)。放左上角深色天空,點一下切換,隨新局帶入並存檔。
 +    {
 +        ruleX := 3
@@ -3733,9 +3888,9 @@ index d306987..49a316b 100644
 +            Inside: func(element *uilib.UIElement, x, y int){ ruleInside = true },
 +            NotInside: func(element *uilib.UIElement){ ruleInside = false },
 +            Draw: func(element *uilib.UIElement, screen *ebiten.Image){
-+                label := "規則:重製原版"
++                label := "Rules: Remake"
 +                if main.RuleSet != nil && *main.RuleSet == data.RuleSetClassic {
-+                    label = "規則:經典強化"
++                    label = "Rules: Classic"
 +                }
 +                use := titleFont
 +                if ruleInside {
@@ -3760,9 +3915,9 @@ index d306987..49a316b 100644
 +            Inside: func(element *uilib.UIElement, x, y int){ crtInside = true },
 +            NotInside: func(element *uilib.UIElement){ crtInside = false },
 +            Draw: func(element *uilib.UIElement, screen *ebiten.Image){
-+                label := "CRT 質感:關"
++                label := "CRT: Off"
 +                if data.Settings.CrtShader {
-+                    label = "CRT 質感:開"
++                    label = "CRT: On"
 +                }
 +                use := titleFont
 +                if crtInside {
@@ -3773,15 +3928,24 @@ index d306987..49a316b 100644
 +        })
 +    }
 +
++    langY := 3 + 2*(titleFont.Height()+2)
++    elements = append(elements, &uilib.UIElement{
++        Rect: image.Rect(3, langY, 153, langY+titleFont.Height()),
++        LeftClick: func(_ *uilib.UIElement){ font.NextLanguage() },
++        Draw: func(_ *uilib.UIElement, screen *ebiten.Image){
++            label := font.TranslateFormat("Language") + ": " + font.Language() + " (F11)"
++            titleFont.PrintOptions(screen, 3, float64(langY), font.FontOptions{Scale: scale.ScaleAmount, DropShadow:true}, label)
++        },
++    })
      ui.SetElementsFromArray(elements)
- 
+
      return ui
 diff --git a/game/magic/maplib/map.go b/game/magic/maplib/map.go
-index f45f4b6..3d20ee2 100644
+index f45f4b6..6b12bd6 100644
 --- a/game/magic/maplib/map.go
 +++ b/game/magic/maplib/map.go
 @@ -470,8 +470,8 @@ func (node *ExtraMagicNode) DrawLayer1(screen *ebiten.Image, imageCache *util.Im
- 
+
  func (node *ExtraMagicNode) DrawLayer2(screen *ebiten.Image, imageCache *util.ImageCache, options *ebiten.DrawImageOptions, counter uint64, tileWidth int, tileHeight int){
      // if the node is melded then show the zone of influence with the sparkly images
 -
@@ -3791,6 +3955,15 @@ index f45f4b6..3d20ee2 100644
          index := 63
          switch node.MeldingWizard.GetBanner() {
              case data.BannerBlue: index = 63
+@@ -1554,7 +1554,7 @@ func (mapObject *Map) GetTileImage(tileX int, tileY int, animationCounter uint64
+         return image, nil
+     }
+
+-    gpuImage := ebiten.NewImageFromImage(tileInfo.Images[animationCounter % uint64(len(tileInfo.Images))])
++    gpuImage := scale.NewArtwork(tileInfo.Images[animationIndex])
+
+     mapObject.TileCache[tile * 0x1000 + int(animationIndex)] = gpuImage
+     return gpuImage, nil
 diff --git a/game/magic/mastery/mastery.go b/game/magic/mastery/mastery.go
 index 120f892..56732de 100644
 --- a/game/magic/mastery/mastery.go
@@ -4360,21 +4533,29 @@ index 56f9721..9741d4c 100644
      player.Heroes = reconstructHeroes(serialized.HeroUnits, allSpells, player.MakeUnitEnchantmentProvider(), player.MakeExperienceInfo())
  
 diff --git a/game/magic/scale/scale.go b/game/magic/scale/scale.go
-index 346c54e..c436d41 100644
+index 346c54e..d7f91c8 100644
 --- a/game/magic/scale/scale.go
 +++ b/game/magic/scale/scale.go
-@@ -5,8 +5,20 @@ import (
+@@ -5,8 +5,28 @@ import (
      "image"
- 
+
      "github.com/hajimehoshi/ebiten/v2"
 +    "github.com/kazzmir/master-of-magic/game/magic/data"
  )
- 
+
 +// CursorPosition 取代直接呼叫 ebiten.CursorPosition()。
 +// DOS 原版觀感開啟時,最終畫面把 Y 拉伸 1.2 倍(Layout 變 4:3),滑鼠回報的 Y 落在拉伸後的視窗座標;
 +// 這裡把 Y 除回 1.2,換算成遊戲內部(未拉伸)的 960×600 座標,讓所有命中判定/地圖選格維持正確。
 +func CursorPosition() (int, int) {
-+    x, y := ebiten.CursorPosition()
++    return GamePosition(ebiten.CursorPosition())
++}
++
++// Other engine viewers do not have a desktop toolbar.
++var ViewportTop int
++
++func GamePosition(x, y int) (int, int) {
++    y -= ViewportTop
++    if y < 0 { return -1, -1 }
 +    if data.Settings.DosAspect {
 +        y = int(float64(y) / data.DosAspectStretch)
 +    }
@@ -4383,9 +4564,17 @@ index 346c54e..c436d41 100644
 +
  var ScaleAmount = 3.0
  var ScaledGeom ebiten.GeoM
- 
+
+@@ -87,6 +107,7 @@ func UpdateScale(amount float64) {
+ // draw the image using the current scale, but avoid allocating an entire DrawImageOptions
+ func DrawScaled(screen *ebiten.Image, img *ebiten.Image, options *ebiten.DrawImageOptions) {
+     oldGeom := options.GeoM
++    img, options.GeoM = artwork(img, oldGeom)
+     options.GeoM.Concat(ScaledGeom)
+     screen.DrawImage(img, options)
+     options.GeoM = oldGeom
 diff --git a/game/magic/settings/settings.go b/game/magic/settings/settings.go
-index 556d824..dc87271 100644
+index 556d824..83cfe79 100644
 --- a/game/magic/settings/settings.go
 +++ b/game/magic/settings/settings.go
 @@ -13,6 +13,8 @@ import (
@@ -4394,22 +4583,32 @@ index 556d824..dc87271 100644
      musiclib "github.com/kazzmir/master-of-magic/game/magic/music"
 +    "github.com/kazzmir/master-of-magic/game/magic/spellbook"
 +    "github.com/kazzmir/master-of-magic/game/magic/data"
- 
+
      "github.com/hajimehoshi/ebiten/v2"
      "github.com/hajimehoshi/ebiten/v2/vector"
-@@ -63,7 +65,7 @@ func MakeSettingsUI(cache *lbx.LbxCache, imageCache *util.ImageCache, music *mus
+@@ -63,7 +65,17 @@ func MakeSettingsUI(cache *lbx.LbxCache, imageCache *util.ImageCache, music *mus
          Draw: func(element *uilib.UIElement, screen *ebiten.Image){
              var options ebiten.DrawImageOptions
              options.ColorScale.ScaleAlpha(getAlpha())
 -            fonts.OptionFont.PrintOptions(screen, 30, 40, font.FontOptions{Scale: scale.ScaleAmount, DropShadow: true, Options: &options}, fmt.Sprintf("Volume: %02d%%", int(music.GetVolume() * 100)))
 +            fonts.OptionFont.PrintOptions(screen, 30, 40, font.FontOptions{Scale: scale.ScaleAmount, DropShadow: true, Options: &options}, fmt.Sprintf(font.TranslateFormat("Volume: %02d%%"), int(music.GetVolume() * 100)))
++        },
++    })
++
++    group.AddElement(&uilib.UIElement{
++        Layer: settingsLayer,
++        Rect: image.Rect(165, 40, 308, 60),
++        LeftClick: func(_ *uilib.UIElement){ font.NextLanguage() },
++        Draw: func(element *uilib.UIElement, screen *ebiten.Image){
++            label := font.TranslateFormat("Language") + ": " + font.Language() + " (F11)"
++            fonts.OptionFont.PrintOptions(screen, float64(element.Rect.Min.X), float64(element.Rect.Min.Y), font.FontOptions{Scale: scale.ScaleAmount, DropShadow: true}, label)
          },
      })
- 
-@@ -103,6 +105,178 @@ func MakeSettingsUI(cache *lbx.LbxCache, imageCache *util.ImageCache, music *mus
+
+@@ -103,6 +115,178 @@ func MakeSettingsUI(cache *lbx.LbxCache, imageCache *util.ImageCache, music *mus
          },
      })
- 
+
 +    // 設定切換鈕共用 helper:雙欄自動排版(避免硬寫座標、撞到 OK 鈕)。每欄 7 列,共可容 14 項;
 +    // 目前 11 項。左欄 x=18、右欄 x=165,列距 13,自 y=66 起,最後一列 y≈144 仍在 OK 鈕(y=176)之上。
 +    toggleIndex := 0
@@ -4583,19 +4782,19 @@ index 556d824..dc87271 100644
 +    })
 +
      return group, quit
- 
+
      /*
 diff --git a/game/magic/setup/new-game.go b/game/magic/setup/new-game.go
-index f0917fe..0c4897c 100644
+index f0917fe..698d36e 100644
 --- a/game/magic/setup/new-game.go
 +++ b/game/magic/setup/new-game.go
 @@ -2,6 +2,8 @@ package setup
- 
+
  import (
      "log"
 +    "image"
 +    "image/color"
- 
+
      "github.com/kazzmir/master-of-magic/lib/lbx"
      "github.com/kazzmir/master-of-magic/lib/font"
 @@ -24,6 +26,16 @@ type NewGameSettings struct {
@@ -4613,46 +4812,174 @@ index f0917fe..0c4897c 100644
 +        settings.RuleSet = data.RuleSetClassic
 +    }
  }
- 
+
  func (settings *NewGameSettings) DifficultyNext() {
-@@ -151,6 +163,7 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
+@@ -131,6 +143,21 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
+     buttonFont := font.MakeOptimizedFont(fonts[3])
+
+     var elements []*uilib.UIElement
++    var ui uilib.UI
++    tips := []uilib.UIToolTipFunc{uilib.Brief("setup.difficulty"), uilib.Brief("setup.opponents"), uilib.Brief("setup.land"), uilib.Brief("setup.magic")}
++    rows := []struct {
++        label string
++        rect image.Rectangle
++        show uilib.UIClickElementFunc
++    }{
++        {"Difficulty", image.Rect(162, 37, 250, 55), uilib.ShortHelp(&ui, &newGameScreen.ImageCache, 1, "DIFFICULTY LEVEL", "help.setup.difficulty")},
++        {"Opponents", image.Rect(162, 64, 250, 82), uilib.ShortHelp(&ui, &newGameScreen.ImageCache, 1, "OPPONENTS", "help.setup.opponents")},
++        {"Land Size", image.Rect(162, 91, 250, 109), uilib.ShortHelp(&ui, &newGameScreen.ImageCache, 1, "LAND SIZE", "help.setup.land")},
++        {"Magic", image.Rect(162, 118, 250, 136), uilib.ShortHelp(&ui, &newGameScreen.ImageCache, 1, "MAGIC INTENSITY", "help.setup.magic")},
++    }
++    for i, row := range rows {
++        elements = append(elements, &uilib.UIElement{Rect: row.rect, RightClick: row.show, Tooltip: tips[i]})
++    }
+
+     okX := 161 + 91
+     okY := 179
+@@ -151,6 +178,7 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
              var options ebiten.DrawImageOptions
              options.GeoM.Translate(float64(this.Rect.Min.X), float64(this.Rect.Min.Y))
              scale.DrawScaled(screen, okButtons[okIndex], &options)
-+            util.ChtLabel(screen, this.Rect, okButtons[okIndex], buttonFont, "確定")
++            util.ChtLabel(screen, this.Rect, okButtons[okIndex], buttonFont, "Ok")
          },
      })
- 
-@@ -172,6 +185,7 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
+
+@@ -172,6 +200,7 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
              var options ebiten.DrawImageOptions
              options.GeoM.Translate(float64(this.Rect.Min.X), float64(this.Rect.Min.Y))
              scale.DrawScaled(screen, cancelButtons[cancelIndex], &options)
-+            util.ChtLabel(screen, this.Rect, cancelButtons[cancelIndex], buttonFont, "取消")
++            util.ChtLabel(screen, this.Rect, cancelButtons[cancelIndex], buttonFont, "Cancel")
          },
      })
- 
-@@ -275,6 +289,13 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
-             optionsImage, _ := newGameScreen.ImageCache.GetImage("newgame.lbx", 1, 0)
-             scale.DrawScaled(screen, optionsImage, &options)
- 
-+            // 中文化:疊面板標題與 4 列標籤 (烘在 newgame.lbx 1 的英文)
+
+@@ -182,6 +211,7 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
+     elements = append(elements, &uilib.UIElement{
+         Rect: util.ImageRect(difficultyX, difficultyY, difficultyBlock),
+         IsOffsetWhenPressed: true,
++        RightClick: rows[0].show, Tooltip: tips[0],
+         LeftClick: func(element *uilib.UIElement) {
+             newGameScreen.Settings.DifficultyNext()
+         },
+@@ -203,6 +233,7 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
+     elements = append(elements, &uilib.UIElement{
+         Rect: util.ImageRect(opponentsX, opponentsY, opponentsBlock),
+         IsOffsetWhenPressed: true,
++        RightClick: rows[1].show, Tooltip: tips[1],
+         LeftClick: func(element *uilib.UIElement) {
+             newGameScreen.Settings.OpponentsNext()
+         },
+@@ -224,6 +255,7 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
+     elements = append(elements, &uilib.UIElement{
+         Rect: util.ImageRect(landsizeX, landsizeY, landSizeBlock),
+         IsOffsetWhenPressed: true,
++        RightClick: rows[2].show, Tooltip: tips[2],
+         LeftClick: func(element *uilib.UIElement) {
+             newGameScreen.Settings.LandSizeNext()
+         },
+@@ -246,6 +278,7 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
+     elements = append(elements, &uilib.UIElement{
+         Rect: util.ImageRect(magicX, magicY, magicBlock),
+         IsOffsetWhenPressed: true,
++        RightClick: rows[3].show, Tooltip: tips[3],
+         LeftClick: func(element *uilib.UIElement) {
+             newGameScreen.Settings.MagicNext()
+         },
+@@ -259,22 +292,29 @@ func (newGameScreen *NewGameScreen) MakeUI() *uilib.UI {
+         },
+     })
+
+-    ui := uilib.UI{
+-        Draw: func(ui *uilib.UI, screen *ebiten.Image) {
++    // Draw the panel above value buttons but below modal help.
++    elements = append(elements, &uilib.UIElement{
++        Order: 1,
++        Draw: func(_ *uilib.UIElement, screen *ebiten.Image) {
+             var options ebiten.DrawImageOptions
+-
++            options.GeoM.Translate(165, 0)
++            panel, _ := newGameScreen.ImageCache.GetImage("newgame.lbx", 1, 0)
++            scale.DrawScaled(screen, panel, &options)
++            if font.Language() == "en" { return }
 +            tan := color.RGBA{R: 80, G: 60, B: 48, A: 255}
-+            util.ChtLabelRect(screen, image.Rect(176, 1, 314, 23), buttonFont, tan, "遊戲設定")
-+            util.ChtLabelRect(screen, image.Rect(162, 37, 250, 55), buttonFont, tan, "難度")
-+            util.ChtLabelRect(screen, image.Rect(162, 64, 250, 82), buttonFont, tan, "對手")
-+            util.ChtLabelRect(screen, image.Rect(162, 91, 250, 109), buttonFont, tan, "陸地大小")
-+            util.ChtLabelRect(screen, image.Rect(162, 118, 250, 136), buttonFont, tan, "魔法")
++            util.ChtLabelRect(screen, image.Rect(176, 1, 314, 23), buttonFont, tan, "Game Options")
++            for _, row := range rows {
++                cover := row.rect
++                if scale.HD { cover.Max.Y++ }
++                util.ChtLabelRect(screen, cover, buttonFont, tan, row.label)
++            }
++        },
++    })
++    ui = uilib.UI{
++        Draw: func(ui *uilib.UI, screen *ebiten.Image) {
+             background, _ := newGameScreen.ImageCache.GetImage("newgame.lbx", 0, 0)
+-            scale.DrawScaled(screen, background, &options)
+-
+-            options.GeoM.Reset()
+-            options.GeoM.Translate(float64((160 + 5)), 0)
+-
++            scale.DrawScaled(screen, background, &ebiten.DrawImageOptions{})
+             ui.StandardDraw(screen)
+-
+-            // Draw buttons overlay above the buttons themselves
+-            optionsImage, _ := newGameScreen.ImageCache.GetImage("newgame.lbx", 1, 0)
+-            scale.DrawScaled(screen, optionsImage, &options)
+-
          },
          HandleKeys: func(keys []ebiten.Key){
              for _, key := range keys {
 diff --git a/game/magic/setup/new-wizard.go b/game/magic/setup/new-wizard.go
-index 7eb793b..5ceea71 100644
+index 7eb793b..3857c4d 100644
 --- a/game/magic/setup/new-wizard.go
 +++ b/game/magic/setup/new-wizard.go
-@@ -1031,6 +1031,19 @@ func (screen *NewWizardScreen) Load(cache *lbx.LbxCache) error {
+@@ -835,6 +835,19 @@ func (screen *NewWizardScreen) MakeSelectWizardUI() *uilib.UI {
+
+     elements := screen.MakeWizardUIElements(clickFunc, insideFunc)
+
++    // Use the original name, since the HELP.LBX order differs from the grid.
++    wizardHelp := func(name string) uilib.UIClickElementFunc {
++        return func(_ *uilib.UIElement) {
++            entries := screen.Help.GetEntriesByName(name)
++            if len(entries) == 0 { return }
++            dialog := uilib.MakeHelpElement(screen.UI, screen.LbxCache, &screen.ImageCache, entries[0], entries[1:]...)
++            if dialog != nil { screen.UI.AddElement(dialog) }
++        }
++    }
++    for i, button := range elements {
++        button.RightClick = wizardHelp(screen.WizardSlots[i].Name)
++    }
++
+     // custom element
+     elements = append(elements, (func () *uilib.UIElement {
+         background, _ := screen.ImageCache.GetImage("newgame.lbx", screen.WizardSlots[len(elements)].Background, 0)
+@@ -846,6 +859,7 @@ func (screen *NewWizardScreen) MakeSelectWizardUI() *uilib.UI {
+         return &uilib.UIElement{
+             Rect: image.Rect(x1, y1, x2, y2),
+             IsOffsetWhenPressed: true,
++            RightClick: wizardHelp("Custom"),
+             LeftClickRelease: func(this *uilib.UIElement){
+                 screen.State = NewWizardScreenStateCustomPicture
+                 screen.UI = screen.MakeCustomPictureUI(func() (NewWizardScreenState, *uilib.UI) {
+@@ -871,8 +885,6 @@ func (screen *NewWizardScreen) MakeSelectWizardUI() *uilib.UI {
+             window.DrawImage(background, scale.ScaleOptions(options))
+             screen.Fonts.SelectFont.PrintOptions(window, 245, 2, font.FontOptions{Justify: font.FontJustifyCenter, Scale: scale.ScaleAmount}, "Select Wizard")
+
+-            this.StandardDraw(window)
+-
+             options.GeoM.Reset()
+             options.GeoM.Translate(166, 18)
+             buttonsBackgroundImg, _ := screen.ImageCache.GetImage("newgame.lbx", 8, 0)
+@@ -901,6 +913,7 @@ func (screen *NewWizardScreen) MakeSelectWizardUI() *uilib.UI {
+                     }
+                 }
+             }
++            this.StandardDraw(window)
+         },
+         HandleKeys: func(keys []ebiten.Key){
+             for _, key := range keys {
+@@ -1031,6 +1044,19 @@ func (screen *NewWizardScreen) Load(cache *lbx.LbxCache) error {
      return nil
  }
- 
+
 +// magicChtName 回傳魔法學派的繁體中文名稱，供「選擇 X 法術」標題使用。
 +func magicChtName(magic data.MagicType) string {
 +    switch magic {
@@ -4669,14 +4996,14 @@ index 7eb793b..5ceea71 100644
  func JoinAbilities(abilities []data.Retort) string {
      // this could be simplified by iterating backwards through the array and
      // preprending 'and' or ', ' for each element, depending on its index
-@@ -1046,15 +1059,15 @@ func JoinAbilities(abilities []data.Retort) string {
- 
+@@ -1046,15 +1072,15 @@ func JoinAbilities(abilities []data.Retort) string {
+
      // x and y
      if len(abilities) == 2 {
 -        return fmt.Sprintf("%v and %v", abilities[0], abilities[1])
 +        return fmt.Sprintf("%v、%v", abilities[0], abilities[1])
      }
- 
+
      // x, y, and z
      out := ""
      for i := 0; i < len(abilities) - 2; i++ {
@@ -4687,17 +5014,17 @@ index 7eb793b..5ceea71 100644
 +    out += fmt.Sprintf("%v、%v", abilities[len(abilities) - 2], abilities[len(abilities) - 1])
      return out
  }
- 
-@@ -1139,7 +1152,7 @@ func (screen *NewWizardScreen) MakeCustomWizardBooksUI(previousUI UIFunc) *uilib
+
+@@ -1139,7 +1165,7 @@ func (screen *NewWizardScreen) MakeCustomWizardBooksUI(previousUI UIFunc) *uilib
          }
- 
+
          if len(removed) > 0 {
 -            screen.UI.AddElement(uilib.MakeErrorElement(screen.UI, screen.LbxCache, &imageCache, fmt.Sprintf("Retorts %v became ineligible", JoinAbilities(removed)), func(){}))
 +            screen.UI.AddElement(uilib.MakeErrorElement(screen.UI, screen.LbxCache, &imageCache, fmt.Sprintf(font.TranslateFormat("Retorts %v became ineligible"), JoinAbilities(removed)), func(){}))
          }
      }
- 
-@@ -1344,7 +1357,7 @@ func (screen *NewWizardScreen) MakeCustomWizardBooksUI(previousUI UIFunc) *uilib
+
+@@ -1344,7 +1370,7 @@ func (screen *NewWizardScreen) MakeCustomWizardBooksUI(previousUI UIFunc) *uilib
                      screen.UI.AddElement(uilib.MakeErrorElement(screen.UI, screen.LbxCache, &imageCache, "You have already made all your picks", func(){}))
                  } else {
                      if SatisifiedDependencies(ability.Ability, &screen.CustomWizard) {
@@ -4706,10 +5033,10 @@ index 7eb793b..5ceea71 100644
                      } else {
                          screen.UI.AddElement(uilib.MakeErrorElement(screen.UI, screen.LbxCache, &imageCache, ability.Ability.DependencyExplanation(), func(){}))
                      }
-@@ -1429,6 +1442,21 @@ func (screen *NewWizardScreen) MakeCustomWizardBooksUI(previousUI UIFunc) *uilib
+@@ -1429,6 +1455,21 @@ func (screen *NewWizardScreen) MakeCustomWizardBooksUI(previousUI UIFunc) *uilib
              customWizardBooks, _ := screen.ImageCache.GetImage("newgame.lbx", 41, 0)
              window.DrawImage(customWizardBooks, scale.ScaleOptions(options))
- 
+
 +            // 中文化:疊蓋 newgame.lbx 41 背景圖上烘進的魔法學派英文標籤
 +            // 座標以 logical pixel (scale=1) 為準，取樣背景深棕色覆蓋原英文
 +            // 各行書格頂部 Y: Life=49, Death=75, Chaos=101, Nature=127, Sorcery=153
@@ -4728,56 +5055,71 @@ index 7eb793b..5ceea71 100644
              options.GeoM.Translate(float64(portraitX), float64(portraitY))
              portrait, _ := screen.ImageCache.GetImage("wizards.lbx", screen.CustomWizard.Portrait, 0)
              window.DrawImage(portrait, scale.ScaleOptions(options))
-@@ -1441,7 +1469,7 @@ func (screen *NewWizardScreen) MakeCustomWizardBooksUI(previousUI UIFunc) *uilib
+@@ -1441,7 +1482,7 @@ func (screen *NewWizardScreen) MakeCustomWizardBooksUI(previousUI UIFunc) *uilib
              ui.StandardDraw(window)
- 
+
              screen.Fonts.AbilityFontSelected.PrintOptions(window, 12, 180, font.FontOptions{Scale: scale.ScaleAmount}, JoinAbilities(screen.CustomWizard.Retorts))
 -            screen.Fonts.NameFontBright.PrintOptions(window, 223, 185, font.FontOptions{Justify: font.FontJustifyCenter, Scale: scale.ScaleAmount}, fmt.Sprintf("%v picks", picksLeft()))
 +            screen.Fonts.NameFontBright.PrintOptions(window, 223, 185, font.FontOptions{Justify: font.FontJustifyCenter, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("%v 點數"), picksLeft()))
          },
          HandleKeys: func(keys []ebiten.Key){
              for _, key := range keys {
-@@ -1772,7 +1800,7 @@ func (screen *NewWizardScreen) MakeSelectSpellsUI(previousUI UIFunc) *uilib.UI {
+@@ -1772,7 +1813,7 @@ func (screen *NewWizardScreen) MakeSelectSpellsUI(previousUI UIFunc) *uilib.UI {
                  titleX := 240
                  titleY := 5
- 
+
 -                titleFont.PrintOptions(window, float64(titleX), float64(titleY), font.FontOptions{Justify: font.FontJustifyCenter, Scale: scale.ScaleAmount, DropShadow: true}, fmt.Sprintf("Select %v Spells", magic.String()))
 +                titleFont.PrintOptions(window, float64(titleX), float64(titleY), font.FontOptions{Justify: font.FontJustifyCenter, Scale: scale.ScaleAmount, DropShadow: true}, fmt.Sprintf(font.TranslateFormat("選擇%v法術"), magicChtName(magic)))
- 
+
                  options.GeoM.Reset()
                  options.GeoM.Translate(180, 18)
-@@ -1780,7 +1808,7 @@ func (screen *NewWizardScreen) MakeSelectSpellsUI(previousUI UIFunc) *uilib.UI {
+@@ -1780,7 +1821,7 @@ func (screen *NewWizardScreen) MakeSelectSpellsUI(previousUI UIFunc) *uilib.UI {
                  window.DrawImage(windyBorder, scale.ScaleOptions(options))
- 
+
                  screen.Fonts.AbilityFontSelected.PrintOptions(window, 12, 180, font.FontOptions{Scale: scale.ScaleAmount}, JoinAbilities(screen.CustomWizard.Retorts))
 -                screen.Fonts.NameFontBright.PrintOptions(window, 223, 185, font.FontOptions{Justify: font.FontJustifyCenter, Scale: scale.ScaleAmount}, fmt.Sprintf("%v picks", picksLeft()))
 +                screen.Fonts.NameFontBright.PrintOptions(window, 223, 185, font.FontOptions{Justify: font.FontJustifyCenter, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("%v 點數"), picksLeft()))
- 
+
                  showDescription := func(y float64, text string, background *ebiten.Image){
                      descriptionX := float64(167)
-@@ -1796,16 +1824,16 @@ func (screen *NewWizardScreen) MakeSelectSpellsUI(previousUI UIFunc) *uilib.UI {
- 
+@@ -1796,16 +1837,16 @@ func (screen *NewWizardScreen) MakeSelectSpellsUI(previousUI UIFunc) *uilib.UI {
+
                  spellBackground1, _ := screen.ImageCache.GetImage("newgame.lbx", 48, 0)
                  if spellInfo.CommonMax > 0 {
 -                    showDescription(28, fmt.Sprintf("Common: %v", spellInfo.CommonMax), spellBackground1)
 +                    showDescription(28, fmt.Sprintf(font.TranslateFormat("Common: %v"), spellInfo.CommonMax), spellBackground1)
                  }
- 
+
                  if spellInfo.UncommonMax > 0 {
 -                    showDescription(28, fmt.Sprintf("Uncommon: %v", spellInfo.UncommonMax), spellBackground1)
 +                    showDescription(28, fmt.Sprintf(font.TranslateFormat("Uncommon: %v"), spellInfo.UncommonMax), spellBackground1)
                  }
- 
+
                  if spellInfo.RareMax > 0 {
                      spellBackground2, _ := screen.ImageCache.GetImage("newgame.lbx", 49, 0)
 -                    showDescription(78, fmt.Sprintf("Rare: %v", spellInfo.RareMax), spellBackground2)
 +                    showDescription(78, fmt.Sprintf(font.TranslateFormat("Rare: %v"), spellInfo.RareMax), spellBackground2)
                  }
- 
+
                  ui.StandardDraw(window)
-@@ -2147,11 +2175,17 @@ func (screen *NewWizardScreen) Draw(window *ebiten.Image) {
+@@ -1918,11 +1959,14 @@ func (screen *NewWizardScreen) MakeSelectRaceUI(previousUI UIFunc) *uilib.UI {
+
+     raceBackground, _ := screen.ImageCache.GetImage("newgame.lbx", 55, 0)
+     for i, race := range arcanianRaces {
++        var tip uilib.UIToolTipFunc
++        if race == data.RaceHighElf { tip = uilib.Brief("elves") }
+         yPos := 35 + 1 + i * (fonts.Race.Height() + 1)
+
+         highlight := false
+
+         elements = append(elements, &uilib.UIElement{
++            Tooltip: tip,
+             Rect: image.Rect(210, yPos, 210 * raceBackground.Bounds().Dx(), (yPos + fonts.Available.Height())),
+             Inside: func(this *uilib.UIElement, x int, y int){
+                 highlight = true
+@@ -2147,11 +2191,17 @@ func (screen *NewWizardScreen) Draw(window *ebiten.Image) {
  }
- 
+
  func MakeNewWizardScreen(cache *lbx.LbxCache) *NewWizardScreen {
 +    return MakeNewWizardScreenWithState(cache, NewWizardScreenStateSelectWizard)
 +}
@@ -4792,7 +5134,7 @@ index 7eb793b..5ceea71 100644
 -        State: NewWizardScreenStateSelectWizard,
 +        State: state,
      }
- 
+
      err := out.Load(cache)
 diff --git a/game/magic/spellbook/cht_spellorder_test.go b/game/magic/spellbook/cht_spellorder_test.go
 new file mode 100644
@@ -5058,10 +5400,274 @@ index 1d4a24d..f2df03b 100644
  
  func MakeSummonArtifact(cache *lbx.LbxCache, wizard data.WizardBase, short bool) *Summon {
 diff --git a/game/magic/ui/dialogs.go b/game/magic/ui/dialogs.go
-index 1d483e7..08a63b2 100644
+index 1d483e7..6bdc797 100644
 --- a/game/magic/ui/dialogs.go
 +++ b/game/magic/ui/dialogs.go
-@@ -332,6 +332,7 @@ func MakeConfirmDialogWithLayerFull(container UIContainer, cache *lbx.LbxCache,
+@@ -2,6 +2,9 @@ package ui
+
+ import (
+     "log"
++    "fmt"
++    "image/color"
++    "strings"
+     "image"
+
+     "github.com/kazzmir/master-of-magic/lib/lbx"
+@@ -18,6 +21,16 @@ func MakeHelpElement(container UIContainer, cache *lbx.LbxCache, imageCache *uti
+     return MakeHelpElementWithLayer(container, cache, imageCache, UILayer(1), help, helpEntries...)
+ }
+
++// ShortHelp keeps the source key until the player opens the dialog.
++func ShortHelp(container UIContainer, images *util.ImageCache, layer UILayer, headline, key string) UIClickElementFunc {
++    return func(_ *UIElement) {
++        entry := help.HelpEntry{Headline: headline, Text: key}
++        if dialog := MakeHelpElementWithLayer(container, images.LbxCache, images, layer, entry); dialog != nil {
++            container.AddElement(dialog)
++        }
++    }
++}
++
+ type HelpFonts struct {
+     HelpFont *font.Font
+     HelpTitleFont *font.Font
+@@ -36,127 +49,126 @@ func MakeHelpFonts(cache *lbx.LbxCache) HelpFonts {
+     }
+ }
+
+-func MakeHelpElementWithLayer(container UIContainer, cache *lbx.LbxCache, imageCache *util.ImageCache, layer UILayer, help help.HelpEntry, helpEntries ...help.HelpEntry) *UIElement {
++type scrollPage struct {
++    title string
++    lines []string
++}
+
+-    helpTop, err := imageCache.GetImage("help.lbx", 0, 0)
+-    if err != nil {
+-        return nil
++// Keep headings with their text and repeat them when a section continues.
++func splitHelpPages(title string, lines []string, capacity int) []scrollPage {
++    capacity = max(1, capacity)
++    var pages []scrollPage
++    for len(lines) > capacity {
++        pages = append(pages, scrollPage{title, lines[:capacity]})
++        lines = lines[capacity:]
+     }
++    return append(pages, scrollPage{title, lines})
++}
+
+-    helpFonts := MakeHelpFonts(cache)
+-
++func MakeHelpElementWithLayer(container UIContainer, cache *lbx.LbxCache, imageCache *util.ImageCache, layer UILayer, first help.HelpEntry, helpEntries ...help.HelpEntry) *UIElement {
++    top, err := imageCache.GetImage("help.lbx", 0, 0)
++    if err != nil { return nil }
++    bottom, err := imageCache.GetImage("help.lbx", 1, 0)
++    if err != nil { return nil }
++    fonts := MakeHelpFonts(cache)
++    if fonts.HelpFont == nil || fonts.HelpTitleFont == nil { return nil }
++    body, title := *fonts.HelpFont, *fonts.HelpTitleFont
++    body.CJKInk = color.RGBA{56, 29, 14, 255}
++    title.CJKInk = color.RGBA{99, 18, 8, 255}
+     const fadeSpeed = 7
+-
+-    getAlpha := container.MakeFadeIn(fadeSpeed)
+-
+-    infoX := 55
+-    // infoY := 30
+-    infoWidth := helpTop.Bounds().Dx()
+-    // infoHeight := screen.HelpTop.Bounds().Dy()
+-    infoLeftMargin := 18
+-    infoTopMargin := 26
+-    infoBodyMargin := 3
+-    maxInfoWidth := infoWidth - infoLeftMargin - infoBodyMargin - 14
+-
+-    // fmt.Printf("Help text: %v\n", []byte(help.Text))
+-
+-    wrapped := helpFonts.HelpFont.CreateWrappedText(float64(maxInfoWidth), 1, help.Text)
+-
+-    helpTextY := infoTopMargin
+-    titleYAdjust := 0
+-
+-    var extraImage *ebiten.Image
+-    if help.Lbx != "" {
+-        // fmt.Printf("Load extra image from %v index %v\n", help.Lbx, help.LbxIndex)
+-        use, err := imageCache.GetImageTransform(help.Lbx, help.LbxIndex, 0, "crop", util.AutoCrop)
+-        if err == nil && use != nil {
+-            extraImage = use
+-        }
++    alpha := container.MakeFadeIn(fadeSpeed)
++    width := top.Bounds().Dx()
++    x := (data.ScreenWidth-width)/2
++    lineHeight := body.Height()+1
++    heading := title.Height()+1
++    var icon *ebiten.Image
++    if first.Lbx != "" {
++        icon, _ = imageCache.GetImageTransform(first.Lbx, first.LbxIndex, 0, "crop", util.AutoCrop)
+     }
+-
+-    if extraImage != nil {
+-        titleYAdjust = extraImage.Bounds().Dy() / 2 - helpFonts.HelpTitleFont.Height() / 2
+-
+-        if extraImage.Bounds().Dy() > helpFonts.HelpTitleFont.Height() {
+-            helpTextY += extraImage.Bounds().Dy() + 1
+-        } else {
+-            helpTextY += (helpFonts.HelpTitleFont.Height() + 1)
++    if icon != nil { heading = max(heading,icon.Bounds().Dy()+1) }
++    const margin = 26
++    footer := lineHeight+4
++    limit := min(top.Bounds().Dy(), data.ScreenHeight-bottom.Bounds().Dy()-4)
++    capacity := max(1,(limit-margin-heading-footer)/lineHeight)
++    var pages []scrollPage
++    var locale string
++    index := 0
++    refresh := func(){
++        if locale == font.Language() { return }
++        locale = font.Language()
++        pages = nil
++        index = 0
++        add := func(h, text string) {
++            wrapped := body.CreateWrappedText(float64(width-35),1,text)
++            pages = append(pages, splitHelpPages(h,wrapped.Lines,capacity)...)
+         }
+-    } else {
+-        helpTextY += (helpFonts.HelpTitleFont.Height() + 1)
+-    }
+-
+-    bottom := float64(helpTextY) + wrapped.TotalHeight
+-
+-    var moreHelp []font.WrappedText
+-
+-    // add in more help entries
+-    for _, entry := range helpEntries {
+-        bottom += 2
+-        bottom += float64(helpFonts.HelpTitleFont.Height()) + 1
+-        moreWrapped := helpFonts.HelpFont.CreateWrappedText(float64(maxInfoWidth), 1, entry.Text)
+-        moreHelp = append(moreHelp, moreWrapped)
+-        bottom += moreWrapped.TotalHeight
+-    }
+-
+-    // only draw as much of the top scroll as there are lines of text
+-    topImage := helpTop.SubImage(image.Rect(0, 0, helpTop.Bounds().Dx(), int(bottom))).(*ebiten.Image)
+-    helpBottom, err := imageCache.GetImage("help.lbx", 1, 0)
+-    if err != nil {
+-        return nil
++        if first.Headline == "HIGH ELF TOWNSFOLK" && locale != "en" {
++            add(first.Headline,"help.summary.elves")
++        }
++        // Keep translated paragraphs together. A blank line starts a new page.
++        for _, paragraph := range strings.Split(font.TranslateFormat(first.Text), "\x14\x14") {
++            if paragraph != "" { add(first.Headline,paragraph) }
++        }
++        if len(pages)==0 { add(first.Headline,"") }
++        for _, entry := range helpEntries { add(entry.Headline,entry.Text) }
+     }
+-
+-    infoY := (float64(data.ScreenHeight) - bottom - float64(helpBottom.Bounds().Dy())) / 2
+-
+-    infoElement := &UIElement{
+-        // Rect: image.Rect(infoX, infoY, infoX + infoWidth, infoY + infoHeight),
+-        Rect: image.Rect(0, 0, data.ScreenWidth, data.ScreenHeight),
+-        Draw: func (infoThis *UIElement, window *ebiten.Image){
+-            var options ebiten.DrawImageOptions
+-            options.GeoM.Translate(float64(infoX), float64(infoY))
+-            options.ColorScale.ScaleAlpha(getAlpha())
+-            scale.DrawScaled(window, topImage, &options)
+-
+-            options.GeoM.Reset()
+-            options.GeoM.Translate(float64(infoX), float64(bottom) + infoY)
+-            options.ColorScale.ScaleAlpha(getAlpha())
+-            scale.DrawScaled(window, helpBottom, &options)
+-
+-            // for debugging
+-            // vector.StrokeRect(window, float32(infoX), float32(infoY), float32(infoWidth), float32(infoHeight), 1, color.RGBA{R: 0xff, G: 0, B: 0, A: 0xff}, true)
+-            // vector.StrokeRect(window, float32(infoX + infoLeftMargin), float32(infoY + infoTopMargin), float32(maxInfoWidth), float32(screen.HelpTitleFont.Height() + 20 + 1), 1, color.RGBA{R: 0, G: 0xff, B: 0, A: 0xff}, false)
+-
+-            titleX := (infoX + infoLeftMargin)
+-
+-            if extraImage != nil {
+-                var options ebiten.DrawImageOptions
+-                options.GeoM.Translate(float64(titleX), infoY + float64(infoTopMargin))
+-                options.ColorScale.ScaleAlpha(getAlpha())
+-                scale.DrawScaled(window, extraImage, &options)
+-                titleX += extraImage.Bounds().Dx() + 5
++    refresh()
++    var prev, next image.Rectangle
++    var pointer image.Point
++    return &UIElement{
++        Layer: layer,
++        Rect: image.Rect(0,0,data.ScreenWidth,data.ScreenHeight),
++        Inside: func(_ *UIElement,x,y int){ pointer = image.Pt(x,y) },
++        Scroll: func(_ *UIElement, _, dy float64){
++            refresh()
++            if dy < 0 { index = min(index+1,len(pages)-1) }
++            if dy > 0 { index = max(index-1,0) }
++        },
++        LeftClick: func(e *UIElement){
++            if pointer.In(prev) { index = max(0,index-1); return }
++            if pointer.In(next) { index = min(len(pages)-1,index+1); return }
++            alpha = container.MakeFadeOut(fadeSpeed)
++            container.AddDelay(fadeSpeed,func(){container.RemoveElement(e)})
++        },
++        Draw: func(_ *UIElement, screen *ebiten.Image){
++            refresh()
++            page := pages[index]
++            height := margin+heading+len(page.lines)*lineHeight
++            if len(pages)>1 {height+=footer}
++            y := (data.ScreenHeight-height-bottom.Bounds().Dy())/2
++            var opts ebiten.DrawImageOptions
++            opts.ColorScale.ScaleAlpha(alpha())
++            draw := func(img *ebiten.Image, dx,dy int) {
++                o:=opts
++                // Raise the parchment contrast under both bitmap and CJK text.
++                o.ColorScale.Scale(1.55,1.65,1.7,1)
++                o.GeoM.Translate(float64(dx),float64(dy))
++                scale.DrawScaled(screen,img,&o)
+             }
+-
+-            helpFonts.HelpTitleFont.PrintOptions(window, float64(titleX), infoY + float64(infoTopMargin + titleYAdjust), font.FontOptions{Options: &options, Scale: scale.ScaleAmount}, help.Headline)
+-            helpFonts.HelpFont.RenderWrapped(window, float64(infoX + infoLeftMargin + infoBodyMargin), float64(helpTextY) + infoY, wrapped, font.FontOptions{Options: &options, Scale: scale.ScaleAmount})
+-
+-            yPos := float64(helpTextY) + infoY + wrapped.TotalHeight + 2
+-            for i, moreWrapped := range moreHelp {
+-                helpFonts.HelpTitleFont.PrintOptions(window, float64(titleX), yPos, font.FontOptions{Options: &options, Scale: scale.ScaleAmount}, helpEntries[i].Headline)
+-                helpFonts.HelpFont.RenderWrapped(window, float64(infoX + infoLeftMargin + infoBodyMargin), yPos + float64(helpFonts.HelpTitleFont.Height()) + 1, moreWrapped, font.FontOptions{Options: &options, Scale: scale.ScaleAmount})
+-                yPos += float64(helpFonts.HelpTitleFont.Height()) + 1 + float64(moreWrapped.TotalHeight) + 2
++            draw(top.SubImage(image.Rect(0,0,width,height)).(*ebiten.Image),x,y)
++            draw(bottom,x,y+height)
++            tx := x+18
++            if icon!=nil && page.title==first.Headline {
++                o := opts
++                o.GeoM.Translate(float64(tx),float64(y+margin))
++                scale.DrawScaled(screen,icon,&o)
++                tx += icon.Bounds().Dx()+5
++            }
++            style:=font.FontOptions{Options:&opts, Scale:scale.ScaleAmount}
++            title.PrintOptions(screen,float64(tx),float64(y+margin+(heading-title.Height())/2),style,page.title)
++            for i,line := range page.lines {
++                body.PrintOptions(screen,float64(x+21),float64(y+margin+heading+i*lineHeight),style,line)
++            }
++            prev,next=image.Rectangle{},image.Rectangle{}
++            if len(pages)>1 {
++                fy:=y+height-footer
++                prev=image.Rect(x+16,fy,x+width/2,fy+footer)
++                next=image.Rect(x+width/2,fy,x+width-16,fy+footer)
++                style.Justify=font.FontJustifyCenter
++                body.PrintOptions(screen,float64(x+width/2),float64(fy+1),style,fmt.Sprintf("<    %d / %d    >",index+1,len(pages)))
+             }
+-
+-        },
+-        LeftClick: func(infoThis *UIElement){
+-            getAlpha = container.MakeFadeOut(fadeSpeed)
+-            container.AddDelay(fadeSpeed, func(){
+-                container.RemoveElement(infoThis)
+-            })
+         },
+-        Layer: layer,
+     }
+-
+-    return infoElement
+ }
+
+ type UIFonts struct {
+@@ -332,6 +344,7 @@ func MakeConfirmDialogWithLayerFull(container UIContainer, cache *lbx.LbxCache,
                      index = 1
                  }
                  scale.DrawScaled(window, yesButtons[index], &options)
@@ -5069,7 +5675,7 @@ index 1d483e7..08a63b2 100644
              },
          })
      }
-@@ -367,6 +368,7 @@ func MakeConfirmDialogWithLayerFull(container UIContainer, cache *lbx.LbxCache,
+@@ -367,6 +380,7 @@ func MakeConfirmDialogWithLayerFull(container UIContainer, cache *lbx.LbxCache,
                      index = 1
                  }
                  scale.DrawScaled(window, noButtons[index], &options)
@@ -5077,7 +5683,7 @@ index 1d483e7..08a63b2 100644
              },
          })
      }
-@@ -467,6 +469,7 @@ func MakeLairConfirmDialogWithLayer(ui UIContainer, cache *lbx.LbxCache, imageCa
+@@ -467,6 +481,7 @@ func MakeLairConfirmDialogWithLayer(ui UIContainer, cache *lbx.LbxCache, imageCa
                      index = 1
                  }
                  scale.DrawScaled(window, yesButtons[index], &options)
@@ -5085,7 +5691,7 @@ index 1d483e7..08a63b2 100644
              },
          })
      }
-@@ -503,6 +506,7 @@ func MakeLairConfirmDialogWithLayer(ui UIContainer, cache *lbx.LbxCache, imageCa
+@@ -503,6 +518,7 @@ func MakeLairConfirmDialogWithLayer(ui UIContainer, cache *lbx.LbxCache, imageCa
                      index = 1
                  }
                  scale.DrawScaled(window, noButtons[index], &options)
@@ -5094,46 +5700,122 @@ index 1d483e7..08a63b2 100644
          })
      }
 diff --git a/game/magic/ui/ui.go b/game/magic/ui/ui.go
-index ad82d56..296ee0e 100644
+index ad82d56..f0abe60 100644
 --- a/game/magic/ui/ui.go
 +++ b/game/magic/ui/ui.go
-@@ -551,7 +551,7 @@ func (ui *UI) StandardUpdate() {
+@@ -7,6 +7,7 @@ import (
+     "slices"
+     "strings"
+     "sync"
++    "time"
+
+     "github.com/kazzmir/master-of-magic/game/magic/util"
+     "github.com/kazzmir/master-of-magic/game/magic/audio"
+@@ -197,6 +198,7 @@ type UI struct {
+     TooltipElement *UIElement
+     TooltipPosition image.Point
+     TooltipTime uint64
++    hoverStart time.Time
+
+     doubleClickCandidates []doubleClick
+
+@@ -455,6 +457,7 @@ func (ui *UI) PlayStandardSound() {
+ func (ui *UI) RenderTooltip(screen *ebiten.Image) {
+     if ui.TooltipElement != nil && ui.TooltipElement.Tooltip != nil {
+         tip, renderFont := ui.TooltipElement.Tooltip(ui.TooltipElement)
++        if renderFont == nil { ui.drawBrief(screen,tip); return }
+         if tip != "" {
+             var options ebiten.DrawImageOptions
+
+@@ -551,7 +554,7 @@ func (ui *UI) StandardUpdate() {
      leftClickReleased := inpututil.IsMouseButtonJustReleased(ebiten.MouseButtonLeft)
      rightClick := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight)
- 
+
 -    mouseX, mouseY := ebiten.CursorPosition()
 +    mouseX, mouseY := scale.CursorPosition()
- 
+
      /*
      touchIds := inpututil.AppendJustPressedTouchIDs(nil)
+@@ -565,7 +568,7 @@ func (ui *UI) StandardUpdate() {
+     pressedTouchIds := inpututil.AppendJustPressedTouchIDs(nil)
+     if len(pressedTouchIds) > 0 {
+         touchId := pressedTouchIds[0]
+-        ui.lastTouchX, ui.lastTouchY = ebiten.TouchPosition(touchId)
++        ui.lastTouchX, ui.lastTouchY = scale.GamePosition(ebiten.TouchPosition(touchId))
+         ui.touchStartTime = ui.Counter
+     }
+
+@@ -632,6 +635,7 @@ func (ui *UI) StandardUpdate() {
+                 ui.TooltipPosition = image.Pt(mouseX, mouseY)
+                 if lastTooltip != element {
+                     ui.TooltipTime = ui.Counter
++                    ui.hoverStart = time.Now()
+                 }
+             }
+
 diff --git a/game/magic/unitview/ui.go b/game/magic/unitview/ui.go
-index fa66239..bfe65cf 100644
+index fa66239..2d53340 100644
 --- a/game/magic/unitview/ui.go
 +++ b/game/magic/unitview/ui.go
 @@ -85,7 +85,7 @@ type PortraitUnit interface {
  }
- 
+
  func UnitDisbandMessage(unit UnitView) string {
 -    return fmt.Sprintf("Do you wish to disband the unit of %v?", unit.GetName())
 +    return fmt.Sprintf(font.TranslateFormat("Do you wish to disband the unit of %v?"), font.TranslateFormat(unit.GetName()))
  }
- 
+
  func MakeUnitContextMenu(cache *lbx.LbxCache, ui *uilib.UI, unit UnitView, doDisband func()) *uilib.UIElementGroup {
 @@ -98,7 +98,7 @@ func MakeUnitContextMenu(cache *lbx.LbxCache, ui *uilib.UI, unit UnitView, doDis
  }
- 
+
  func makeHeroContextMenu(cache *lbx.LbxCache, ui *uilib.UI, hero *herolib.Hero, doDisband func()) *uilib.UIElementGroup {
 -    return MakeGenericContextMenu(cache, ui, hero, fmt.Sprintf("Do you wish to dismiss %v?", hero.GetName()), doDisband)
 +    return MakeGenericContextMenu(cache, ui, hero, fmt.Sprintf(font.TranslateFormat("Do you wish to dismiss %v?"), font.TranslateFormat(hero.GetName())), doDisband)
  }
- 
+
  type UIFonts struct {
+@@ -152,7 +152,7 @@ func MakeGenericContextMenu(cache *lbx.LbxCache, ui *uilib.UI, unit UnitView, di
+                 if err == nil {
+                     options.GeoM.Translate(0, -7)
+                     options.GeoM.Translate(float64(-portait.Bounds().Dx()/2), float64(-portait.Bounds().Dy()/2))
+-                    screen.DrawImage(portait, scale.ScaleOptions(options))
++                    scale.DrawScaled(screen, portait, &options)
+                 }
+             } else {
+                 RenderUnitViewImage(screen, &imageCache, unit, options, false, ui.Counter)
+@@ -182,7 +182,7 @@ func MakeGenericContextMenu(cache *lbx.LbxCache, ui *uilib.UI, unit UnitView, di
+     defaultOptions.GeoM.Translate(31, 6)
+     defaultOptions.GeoM.Translate(10, 50)
+
+-    uiGroup.AddElements(CreateUnitInfoStatsElements(&imageCache, unit, 15, fonts.Description, fonts.Small, defaultOptions, &getAlpha, background, 1))
++    uiGroup.AddElements(CreateUnitInfoStatsElements(uiGroup, &imageCache, unit, 15, fonts.Description, fonts.Small, defaultOptions, &getAlpha, background, 1))
+
+     uiGroup.AddElements(MakeUnitAbilitiesElements(uiGroup, cache, &imageCache, unit, fonts.Medium, 40, 114, &ui.Counter, 1, &getAlpha, false, 0, true))
+
+@@ -439,7 +439,7 @@ func MakeSmallListView(cache *lbx.LbxCache, ui *uilib.UI, stack []UnitView, titl
+                 unitOptions.GeoM.Translate(8, 2)
+                 screen.DrawImage(unitBack, scale.ScaleOptions(unitOptions))
+                 unitOptions.GeoM.Translate(1, 1)
+-                screen.DrawImage(unitImage, scale.ScaleOptions(unitOptions))
++                scale.DrawScaled(screen, unitImage, &unitOptions)
+
+                 for _, enchantment := range unit.GetEnchantments() {
+                     util.DrawOutline(screen, &imageCache, unitImage, scale.ScaleGeom(unitOptions.GeoM), options.ColorScale, ui.Counter/10, enchantment.Color())
 diff --git a/game/magic/unitview/unit.go b/game/magic/unitview/unit.go
-index b52c499..f8a48dd 100644
+index b52c499..eeed7fa 100644
 --- a/game/magic/unitview/unit.go
 +++ b/game/magic/unitview/unit.go
-@@ -100,9 +100,9 @@ func RenderUnitInfoNormal(screen *ebiten.Image, imageCache *util.ImageCache, uni
- 
+@@ -6,6 +6,7 @@ import (
+     "math"
+     "slices"
+     "strconv"
++    "strings"
+     "image"
+     "image/color"
+
+@@ -100,9 +101,9 @@ func RenderUnitInfoNormal(screen *ebiten.Image, imageCache *util.ImageCache, uni
+
      name := unit.GetName()
      if namePrefix != "" {
 -        name = fmt.Sprintf("%v %v", namePrefix, name)
@@ -5142,27 +5824,64 @@ index b52c499..f8a48dd 100644
 -        name = fmt.Sprintf("Death %v", name)
 +        name = fmt.Sprintf(font.TranslateFormat("Death %v"), name)
      }
- 
+
      if extraTitle != "" {
-@@ -154,7 +154,7 @@ func RenderUnitInfoNormal(screen *ebiten.Image, imageCache *util.ImageCache, uni
- 
+@@ -154,7 +155,7 @@ func RenderUnitInfoNormal(screen *ebiten.Image, imageCache *util.ImageCache, uni
+
      options.GeoM.Translate(80, 0)
      x, y = options.GeoM.Apply(0, 0)
 -    smallFont.PrintOptions(screen, x, y, font.FontOptions{DropShadow: true, Options: &options, Scale: scale.ScaleAmount}, fmt.Sprintf("Damage: %v", unit.GetDamage()))
-+    smallFont.PrintOptions(screen, x, y, font.FontOptions{DropShadow: true, Options: &options, Scale: scale.ScaleAmount}, fmt.Sprintf("損傷: %v", unit.GetDamage()))
++    smallFont.PrintOptions(screen, x, y, font.FontOptions{DropShadow: true, Options: &options, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("Damage: %v"), unit.GetDamage()))
  }
- 
+
  func RenderUnitInfoBuild(screen *ebiten.Image, imageCache *util.ImageCache, unit UnitView, descriptionFont *font.Font, smallFont *font.Font, defaultOptions ebiten.DrawImageOptions, discountedCost int) {
-@@ -186,7 +186,7 @@ func RenderUnitInfoBuild(screen *ebiten.Image, imageCache *util.ImageCache, unit
+@@ -186,7 +187,7 @@ func RenderUnitInfoBuild(screen *ebiten.Image, imageCache *util.ImageCache, unit
      renderUpkeep(screen, imageCache, unit, options)
- 
+
      cost := unit.GetProductionCost()
 -    smallFont.PrintOptions(screen, x, y + float64(27), font.FontOptions{DropShadow: true, Options: &defaultOptions, Scale: scale.ScaleAmount}, fmt.Sprintf("Cost %v(%v)", discountedCost, cost))
 +    smallFont.PrintOptions(screen, x, y + float64(27), font.FontOptions{DropShadow: true, Options: &defaultOptions, Scale: scale.ScaleAmount}, fmt.Sprintf(font.TranslateFormat("Cost %v(%v)"), discountedCost, cost))
  }
- 
+
  // show rows of icons. the second row is offset a bit to the right and down
-@@ -382,9 +382,9 @@ func RenderExperienceBadge(screen *ebiten.Image, imageCache *util.ImageCache, un
+@@ -334,18 +335,19 @@ func RenderUnitInfoStats(screen *ebiten.Image, imageCache *util.ImageCache, unit
+ */
+
+ // the background could just be a rect instead
+-func CreateUnitInfoStatsElements(imageCache *util.ImageCache, unit UnitStats, maxIconsPerLine int, descriptionFont *font.Font, smallFont *font.Font, defaultOptions ebiten.DrawImageOptions, getAlpha *util.AlphaFadeFunc, background *ebiten.Image, layer uilib.UILayer) []*uilib.UIElement {
++func CreateUnitInfoStatsElements(group *uilib.UIElementGroup, imageCache *util.ImageCache, unit UnitStats, maxIconsPerLine int, descriptionFont *font.Font, smallFont *font.Font, defaultOptions ebiten.DrawImageOptions, getAlpha *util.AlphaFadeFunc, background *ebiten.Image, layer uilib.UILayer) []*uilib.UIElement {
+     type statsRender struct {
++        Headline, Key string
+         Render func(*ebiten.Image, *util.ImageCache, UnitStats, int, *font.Font, *font.Font, ebiten.DrawImageOptions, float64, float64, float64)
+         Value func() int
+     }
+
+     renders := []statsRender{
+-        statsRender{Render: RenderMeleeStats, Value: unit.GetMeleeAttackPower},
+-        statsRender{Render: RenderRangedStats, Value: unit.GetRangedAttackPower},
+-        statsRender{Render: RenderArmorStats, Value: unit.GetDefense},
+-        statsRender{Render: RenderResistanceStats, Value: unit.GetResistance},
+-        statsRender{Render: RenderHitpointsStats, Value: unit.GetFullHitPoints},
++        statsRender{Headline: "MELEE", Key: "help.stat.melee", Render: RenderMeleeStats, Value: unit.GetMeleeAttackPower},
++        statsRender{Headline: "RANGE", Key: "help.stat.range", Render: RenderRangedStats, Value: unit.GetRangedAttackPower},
++        statsRender{Headline: "ARMOR", Key: "help.stat.armor", Render: RenderArmorStats, Value: unit.GetDefense},
++        statsRender{Headline: "RESISTANCE", Key: "help.stat.resistance", Render: RenderResistanceStats, Value: unit.GetResistance},
++        statsRender{Headline: "HITS", Key: "help.stat.hits", Render: RenderHitpointsStats, Value: unit.GetFullHitPoints},
+     }
+
+     // background, _ := imageCache.GetImage("unitview.lbx", 1, 0)
+@@ -361,8 +363,9 @@ func CreateUnitInfoStatsElements(imageCache *util.ImageCache, unit UnitStats, ma
+             Layer: layer,
+             // FIXME: lame to add a constant here, it should be based on where the element is relative to the rectangle of the outer element
+             Rect: image.Rect(int(elementX), int(elementY), int(elementX) + background.Bounds().Dx() - 15, int(elementY) + descriptionFont.Height()),
++            RightClick: uilib.ShortHelp(group, imageCache, layer+1, render.Headline, render.Key),
+             Tooltip: func (element *uilib.UIElement) (string, *font.Font) {
+-                return strconv.Itoa(render.Value()), smallFont
++                return strconv.Itoa(render.Value()) + "  " + font.TranslateFormat("tip." + strings.TrimPrefix(render.Key, "help.")), nil
+             },
+             Draw: func(element *uilib.UIElement, screen *ebiten.Image) {
+                 options := defaultOptions
+@@ -382,9 +385,9 @@ func RenderExperienceBadge(screen *ebiten.Image, imageCache *util.ImageCache, un
      pic, _ := imageCache.GetImage("special.lbx", experienceIndex, 0)
      screen.DrawImage(pic, scale.ScaleOptions(defaultOptions))
      x, y := defaultOptions.GeoM.Apply(0, 0)
@@ -5174,16 +5893,16 @@ index b52c499..f8a48dd 100644
      }
      showFont.PrintOptions(screen, x + float64(pic.Bounds().Dx() + 2), y + float64(5), font.FontOptions{DropShadow: true, Options: &defaultOptions, Scale: scale.ScaleAmount}, text)
      return float64(pic.Bounds().Dy() + 1)
-@@ -553,7 +553,7 @@ func createUnitAbilitiesElements(cache *lbx.LbxCache, imageCache *util.ImageCach
- 
+@@ -553,7 +556,7 @@ func createUnitAbilitiesElements(cache *lbx.LbxCache, imageCache *util.ImageCach
+
                      printX := x + float64(pic.Bounds().Dx() + 2)
                      printY := y + float64(5)
 -                    mediumFont.PrintOptions(screen, printX, printY, font.FontOptions{DropShadow: true, Options: &options, Scale: scale.ScaleAmount}, ability.Name())
 +                    mediumFont.PrintOptions(screen, printX, printY, font.FontOptions{DropShadow: true, Options: &options, Scale: scale.ScaleAmount}, font.TranslateFormat(ability.Name()))
                  },
              })
- 
-@@ -579,7 +579,7 @@ func createUnitAbilitiesElements(cache *lbx.LbxCache, imageCache *util.ImageCach
+
+@@ -579,7 +582,7 @@ func createUnitAbilitiesElements(cache *lbx.LbxCache, imageCache *util.ImageCach
                  },
                  LeftClick: func(element *uilib.UIElement){
                      if allowDismiss {
@@ -5192,21 +5911,21 @@ index b52c499..f8a48dd 100644
                          confirm := func(){
                              unit.RemoveEnchantment(enchantment)
                              updateAbilities()
-@@ -600,7 +600,7 @@ func createUnitAbilitiesElements(cache *lbx.LbxCache, imageCache *util.ImageCach
- 
+@@ -600,7 +603,7 @@ func createUnitAbilitiesElements(cache *lbx.LbxCache, imageCache *util.ImageCach
+
                      printX := x + float64(pic.Bounds().Dx() + 2)
                      printY := y + float64(5)
 -                    mediumFont.PrintOptions(screen, printX, printY, font.FontOptions{DropShadow: true, Options: &options, Scale: scale.ScaleAmount}, enchantment.Name())
 +                    mediumFont.PrintOptions(screen, printX, printY, font.FontOptions{DropShadow: true, Options: &options, Scale: scale.ScaleAmount}, font.TranslateFormat(enchantment.Name()))
                  },
              })
- 
+
 diff --git a/game/magic/util/cht_label.go b/game/magic/util/cht_label.go
 new file mode 100644
-index 0000000..124c9d5
+index 0000000..c6507fd
 --- /dev/null
 +++ b/game/magic/util/cht_label.go
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,48 @@
 +package util
 +
 +// 中文化共用疊字:在烘進 LBX 的英文按鈕/標籤圖上,先填深色擦掉英文 (保留外框),
@@ -5225,7 +5944,7 @@ index 0000000..124c9d5
 +// ChtLabel 在 rect 位置的烘字圖上疊中文 label。fnt 為要用的字型 (通常黃/白)。
 +// label 為空、fnt 或 img 為 nil 時不動作。
 +func ChtLabel(screen *ebiten.Image, rect image.Rectangle, img *ebiten.Image, fnt *font.Font, label string) {
-+	if label == "" || fnt == nil || img == nil {
++	if font.Language() == "en" || label == "" || fnt == nil || img == nil {
 +		return
 +	}
 +	S := scale.ScaleAmount
@@ -5243,7 +5962,7 @@ index 0000000..124c9d5
 +// ChtLabelRect 在指定 logical rect 疊中文:先用 fill 色蓋掉烘入的英文 (面板紋理背景用取樣色),
 +// 再用 fnt 置中疊中文。給 baked 在面板/背景圖、無獨立 sprite 的標籤用。
 +func ChtLabelRect(screen *ebiten.Image, rect image.Rectangle, fnt *font.Font, fill color.Color, label string) {
-+	if label == "" || fnt == nil {
++	if font.Language() == "en" || label == "" || fnt == nil {
 +		return
 +	}
 +	S := scale.ScaleAmount
@@ -5255,15 +5974,23 @@ index 0000000..124c9d5
 +		float64(rect.Min.X)+float64(rect.Dx())/2, float64(rect.Min.Y)+1,
 +		font.FontOptions{Justify: font.FontJustifyCenter, Scale: S, DropShadow: true}, label)
 +}
-+
 diff --git a/game/magic/util/image-cache.go b/game/magic/util/image-cache.go
-index b7ac065..f8d8ebc 100644
+index b7ac065..0347cbc 100644
 --- a/game/magic/util/image-cache.go
 +++ b/game/magic/util/image-cache.go
+@@ -9,7 +9,7 @@ import (
+     "image/color"
+
+     "github.com/kazzmir/master-of-magic/lib/lbx"
+-    // "github.com/kazzmir/master-of-magic/lib/xbr"
++    "github.com/kazzmir/master-of-magic/game/magic/scale"
+     "github.com/kazzmir/master-of-magic/game/magic/shaders"
+     "github.com/hajimehoshi/ebiten/v2"
+ )
 @@ -164,6 +164,12 @@ func (cache *ImageCache) GetImagesTransform(lbxPath string, index int, extra str
          return images, nil
      }
- 
+
 +    // 圖片覆蓋層 (中文化):若此 (lbx,index) 有中文替換圖,改用之 (版權 LBX 不動)
 +    if images, ok := overrideImages(lbxPath, index); ok {
 +        cache.Cache[key] = images
@@ -5273,6 +6000,15 @@ index b7ac065..f8d8ebc 100644
      lbxFile, err := cache.LbxCache.GetLbxFile(lbxPath)
      if err != nil {
          return nil, err
+@@ -188,7 +194,7 @@ func (cache *ImageCache) GetImagesTransform(lbxPath string, index int, extra str
+
+     var out []*ebiten.Image
+     for i := 0; i < len(sprites); i++ {
+-        out = append(out, ebiten.NewImageFromImage(transform(sprites[i])))
++        out = append(out, scale.NewArtwork(transform(sprites[i])))
+     }
+
+     cache.Cache[key] = out
 diff --git a/game/magic/util/image_override.go b/game/magic/util/image_override.go
 new file mode 100644
 index 0000000..5da75bf
@@ -5378,10 +6114,10 @@ index 0000000..5da75bf
 +}
 diff --git a/lib/font/cjk.go b/lib/font/cjk.go
 new file mode 100644
-index 0000000..85d2fc0
+index 0000000..202924e
 --- /dev/null
 +++ b/lib/font/cjk.go
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,202 @@
 +package font
 +
 +// CJK (繁體中文) glyph 支線 —— 工作魔法大帝中文化注入。
@@ -5397,14 +6133,15 @@ index 0000000..85d2fc0
 +// 找不到字型時所有函式回傳零值,呼叫端退回原本「跳過」行為,不影響英文。
 +
 +import (
-+	"image"
 +	_ "embed"
++	"image"
 +	"image/color"
 +	"os"
 +	"sync"
 +
 +	"github.com/hajimehoshi/ebiten/v2"
 +	xfont "golang.org/x/image/font"
++	"golang.org/x/image/font/gofont/goregular"
 +	"golang.org/x/image/font/opentype"
 +	"golang.org/x/image/font/sfnt"
 +	"golang.org/x/image/math/fixed"
@@ -5414,6 +6151,30 @@ index 0000000..85d2fc0
 +//
 +//go:embed cht_font.otf
 +var embeddedFont []byte
++
++//go:embed ja_font.otf
++var jaFont []byte
++
++//go:embed cn_font.otf
++var cnFont []byte
++
++// The language picker shows all endonyms simultaneously.
++func ToolbarFace(id string) (xfont.Face, error) {
++	data := embeddedFont
++	switch id {
++	case "zh-CN":
++		data = cnFont
++	case "ja":
++		data = jaFont
++	case "en":
++		data = goregular.TTF
++	}
++	f, err := opentype.Parse(data)
++	if err != nil {
++		return nil, err
++	}
++	return opentype.NewFace(f, &opentype.FaceOptions{Size: 16, DPI: 72, Hinting: xfont.HintingFull})
++}
 +
 +// CJK glyph 相對 cell 高度的基線位置 (0..1)。Noto 等字型 ink 約佔 em 上方,0.82 上下置中且不裁切。
 +const cjkBaselineRatio = 0.82
@@ -5446,7 +6207,10 @@ index 0000000..85d2fc0
 +
 +func loadCJKFont() {
 +	paths := cjkCandidatePaths
-+	if env := os.Getenv("MOM_CHT_FONT"); env != "" {
++	if language != "zh-TW" {
++		paths = nil
++	}
++	if env := os.Getenv("MOM_CHT_FONT"); env != "" && language == "zh-TW" {
 +		paths = append([]string{env}, paths...)
 +	}
 +	var data []byte
@@ -5459,6 +6223,11 @@ index 0000000..85d2fc0
 +	if data == nil {
 +		// fallback:內嵌字型子集 (standalone 出包)
 +		data = embeddedFont
++		if language == "ja" {
++			data = jaFont
++		} else if language == "zh-CN" {
++			data = cnFont
++		}
 +	}
 +	if len(data) == 0 {
 +		return // 無字型:CJK 支線停用,退回原行為
@@ -5500,6 +6269,8 @@ index 0000000..85d2fc0
 +// cjkGlyphImage 回傳 rune 的高解析 glyph image (height*SS 高) 與 logical 前進寬度 (height 單位,未乘 scale)。
 +// 呼叫端須以 GeoM.Scale(scale/cjkSupersample, ...) 繪製。字型不可用或非 CJK 時回傳 (nil, 0)。
 +func cjkGlyphImage(r rune, height int) (*ebiten.Image, int) {
++	langLock.RLock()
++	defer langLock.RUnlock()
 +	cjkOnce.Do(loadCJKFont)
 +	if cjkFont == nil || !isCJK(r) || height <= 0 {
 +		return nil, 0
@@ -5550,20 +6321,28 @@ index 0000000..85d2fc0
 +	return img, wLogical
 +}
 diff --git a/lib/font/font.go b/lib/font/font.go
-index 7e84629..b27eb64 100644
+index 7e84629..e5bf5a2 100644
 --- a/lib/font/font.go
 +++ b/lib/font/font.go
-@@ -157,6 +157,8 @@ func (font *Font) PrintOutline(destination *ebiten.Image, edgeShader *ebiten.Sha
+@@ -33,6 +33,7 @@ type FontOptions struct {
+ }
+
+ type Font struct {
++    CJKInk color.Color
+     Image *ebiten.Image
+     GlyphWidth int
+     GlyphHeight int
+@@ -157,6 +158,8 @@ func (font *Font) PrintOutline(destination *ebiten.Image, edgeShader *ebiten.Sha
      shaderOptions.Uniforms["Time"] = float32(0)
      shaderOptions.ColorScale = colorScale
- 
+
 +    text = translateForDisplay(text)
 +
      for _, c := range text {
          if c == '\n' {
              y += float64(font.GlyphHeight + font.internalFont.VerticalSpacing)
-@@ -166,6 +168,20 @@ func (font *Font) PrintOutline(destination *ebiten.Image, edgeShader *ebiten.Sha
- 
+@@ -166,6 +169,21 @@ func (font *Font) PrintOutline(destination *ebiten.Image, edgeShader *ebiten.Sha
+
          glyphIndex := int(c) - 32
          if glyphIndex >= len(font.Glyphs) || glyphIndex < 0 {
 +            // CJK 支線:outline 路徑同樣需要中文 glyph (否則中文在 PrintOutline 被丟棄)
@@ -5572,6 +6351,7 @@ index 7e84629..b27eb64 100644
 +                options.GeoM.Scale(scale/cjkSupersample, scale/cjkSupersample)
 +                options.GeoM.Translate(useX, y)
 +                options.ColorScale = colorScale
++                if font.CJKInk != nil { options.ColorScale.ScaleWithColor(font.CJKInk) }
 +                destination.DrawImage(cjkImage, &options)
 +
 +                shaderOptions.GeoM = options.GeoM
@@ -5582,11 +6362,11 @@ index 7e84629..b27eb64 100644
 +            }
              continue
          }
- 
-@@ -196,7 +212,22 @@ func (font *Font) doPrint(destination *ebiten.Image, x float64, y float64, scale
+
+@@ -196,7 +214,22 @@ func (font *Font) doPrint(destination *ebiten.Image, x float64, y float64, scale
      // TODO: this shadow distance could be a parameter
      distance := 3.0/4
- 
+
 +    text = translateForDisplay(text)
 +
 +    curScale := scale // 小字標記內降為 scale*smallScaleFactor
@@ -5606,8 +6386,8 @@ index 7e84629..b27eb64 100644
          if c == '\n' {
              y += float64(font.GlyphHeight + font.internalFont.VerticalSpacing)
              useX = 0
-@@ -205,6 +236,22 @@ func (font *Font) doPrint(destination *ebiten.Image, x float64, y float64, scale
- 
+@@ -205,6 +238,23 @@ func (font *Font) doPrint(destination *ebiten.Image, x float64, y float64, scale
+
          glyphIndex := int(c) - 32
          if glyphIndex >= len(font.Glyphs) || glyphIndex < 0 {
 +            // CJK 支線:碼點超出 ASCII glyph 範圍時,改用 TTF rasterize 的中文 glyph
@@ -5623,19 +6403,20 @@ index 7e84629..b27eb64 100644
 +                    options.GeoM.Translate(-curScale*distance, -curScale*distance)
 +                }
 +                options.ColorScale = colorScale
++                if font.CJKInk != nil { options.ColorScale.ScaleWithColor(font.CJKInk) }
 +                destination.DrawImage(cjkImage, &options)
 +                useX += float64(cjkAdv + font.internalFont.HorizontalSpacing) * curScale
 +            }
              continue
          }
- 
-@@ -213,26 +260,29 @@ func (font *Font) doPrint(destination *ebiten.Image, x float64, y float64, scale
- 
+
+@@ -213,26 +263,29 @@ func (font *Font) doPrint(destination *ebiten.Image, x float64, y float64, scale
+
          // draw the shadow first
          var options ebiten.DrawImageOptions
 -        options.GeoM.Scale(scale, scale)
 +        options.GeoM.Scale(curScale, curScale)
- 
+
 -        options.GeoM.Translate(useX, y)
 +        options.GeoM.Translate(useX, y+smallY)
          if dropShadow {
@@ -5644,29 +6425,29 @@ index 7e84629..b27eb64 100644
              options.ColorScale = colorScale
              options.ColorScale.ScaleWithColor(shadowColor)
              destination.DrawImage(glyphImage, &options)
- 
+
              // then draw the normal glyph on top
 -            options.GeoM.Translate(-scale*distance, -scale*distance)
 +            options.GeoM.Translate(-curScale*distance, -curScale*distance)
          }
- 
+
          options.ColorScale = colorScale
          destination.DrawImage(glyphImage, &options)
- 
+
 -        useX += float64(glyph.Width + font.internalFont.HorizontalSpacing) * scale
 +        useX += float64(glyph.Width + font.internalFont.HorizontalSpacing) * curScale
      }
  }
- 
+
 +// 小字標記內的字級倍率 (見 override.go SmallStart/SmallEnd)
 +const smallScaleFactor = 0.65
 +
  func (font *Font) PrintDropShadow(destination *ebiten.Image, x float64, y float64, scale float64, colorScale ebiten.ColorScale, text string) {
      font.doPrint(destination, x, y, scale, colorScale, true, color.Black, text)
  }
-@@ -246,23 +296,37 @@ func (font *Font) Print(image *ebiten.Image, x float64, y float64, scale float64
+@@ -246,23 +299,37 @@ func (font *Font) Print(image *ebiten.Image, x float64, y float64, scale float64
  }
- 
+
  func (font *Font) MeasureTextWidth(text string, scale float64) float64 {
 -    width := 0
 +    width := 0.0
@@ -5684,7 +6465,7 @@ index 7e84629..b27eb64 100644
          if c == '\n' {
              continue
          }
- 
+
          glyphIndex := int(c) - 32
          if glyphIndex >= len(font.Glyphs) || glyphIndex < 0 {
 +            // CJK 支線:中文 glyph 的寬度量測,讓置中/置右/換行計算正確
@@ -5693,22 +6474,22 @@ index 7e84629..b27eb64 100644
 +            }
              continue
          }
- 
+
          glyph := font.Glyphs[glyphIndex]
          // FIXME: technically we don't need to add the horizontal spacing for the last character
 -        width += glyph.Width + font.internalFont.HorizontalSpacing
 +        width += float64(glyph.Width+font.internalFont.HorizontalSpacing) * glyphScale
      }
- 
+
 -    return float64(width) * scale
 +    return width * scale
  }
- 
+
  func (font *Font) PrintCenter(image *ebiten.Image, x float64, y float64, scale float64, colorScale ebiten.ColorScale, text string) {
-@@ -344,23 +408,47 @@ func (font *Font) PrintOptions(image *ebiten.Image, x float64, y float64, option
+@@ -344,23 +411,47 @@ func (font *Font) PrintOptions(image *ebiten.Image, x float64, y float64, option
      }
  }
- 
+
 -/* split the input text ABCD into two substrings AB and CD such that the pixel width of AB is less than maxWidth */
 +/* split the input text ABCD into two substrings AB and CD such that the pixel width of AB is less than maxWidth.
 +   CJK 感知:英文在空白處斷行;中文 (無空白) 可在任意字之間逐字斷行,避免整段中文無法換行被丟棄。 */
@@ -5718,7 +6499,7 @@ index 7e84629..b27eb64 100644
 +    if font.MeasureTextWidth(text, scale) < maxWidth {
          return text, ""
      }
- 
+
 -    parts := strings.Split(text, " ")
 -    // FIXME: use binary search for this
 -    for i := len(parts) - 1; i >= 0; i-- {
@@ -5757,28 +6538,28 @@ index 7e84629..b27eb64 100644
 +            }
          }
      }
- 
+
 -    return "", text
 +    return text, ""
  }
- 
+
  func (font *Font) PrintWrap(image *ebiten.Image, x float64, y float64, maxWidth float64, options FontOptions, text string) {
-@@ -405,6 +493,9 @@ func (font *Font) CreateWrappedText(maxWidth float64, scale float64, text string
+@@ -405,6 +496,9 @@ func (font *Font) CreateWrappedText(maxWidth float64, scale float64, text string
      var lines []string
      var yPos float64 = 0
- 
+
 +    // 散文整段先翻譯,再斷行 (逐段翻譯無法命中整句譯文;中文需整段譯好再 CJK 斷行)
 +    text = translateForDisplay(text)
 +
      text = string(bytes.ReplaceAll([]byte(text), []byte{'\n'}, []byte{NewLine}))
- 
+
      textLines := bytes.Split([]byte(text), []byte{NewLine})
 diff --git a/lib/font/override.go b/lib/font/override.go
 new file mode 100644
-index 0000000..57e5ff9
+index 0000000..da48359
 --- /dev/null
 +++ b/lib/font/override.go
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,158 @@
 +package font
 +
 +// 字串覆蓋層 (顯示層翻譯) —— 工作魔法大帝中文化。
@@ -5808,7 +6589,7 @@ index 0000000..57e5ff9
 +
 +// 內嵌譯文表:standalone 出包不依賴 MOM_CHT_STRINGS。env 仍可覆寫 (env 先載、先到先得)。
 +//
-+//go:embed cht_strings/*.tsv
++//go:embed cht_strings/*/*.tsv
 +var embeddedStrings embed.FS
 +
 +var (
@@ -5817,11 +6598,14 @@ index 0000000..57e5ff9
 +)
 +
 +func loadOverrideTable() {
-+	// 1) 環境變數目錄優先 (dev 可覆寫內嵌表)
-+	if dir := os.Getenv("MOM_CHT_STRINGS"); dir != "" {
++	if root := os.Getenv("MOM_CHT_STRINGS"); root != "" {
++		dir := filepath.Join(root, language)
++		if _, err := os.Stat(dir); os.IsNotExist(err) && language == "zh-TW" {
++			dir = root
++		}
 +		if entries, err := os.ReadDir(dir); err == nil {
 +			for _, e := range entries {
-+				if e.IsDir() || !strings.HasSuffix(strings.ToLower(e.Name()), ".tsv") {
++				if e.IsDir() || !strings.HasSuffix(e.Name(), ".tsv") {
 +					continue
 +				}
 +				if f, err := os.Open(filepath.Join(dir, e.Name())); err == nil {
@@ -5831,16 +6615,18 @@ index 0000000..57e5ff9
 +			}
 +		}
 +	}
-+	// 2) 內嵌表補齊 (先到先得,env 已載的不覆寫)
-+	if entries, err := embeddedStrings.ReadDir("cht_strings"); err == nil {
++	load := func(id string) {
++		dir := "cht_strings/" + id
++		entries, _ := embeddedStrings.ReadDir(dir)
 +		for _, e := range entries {
-+			if !strings.HasSuffix(strings.ToLower(e.Name()), ".tsv") {
-+				continue
-+			}
-+			if data, err := embeddedStrings.ReadFile("cht_strings/" + e.Name()); err == nil {
++			if data, err := embeddedStrings.ReadFile(dir + "/" + e.Name()); err == nil {
 +				loadOverrideReader(strings.NewReader(string(data)), smallParensFile(e.Name()))
 +			}
 +		}
++	}
++	load(language)
++	if language != "en" {
++		load("en")
 +	}
 +}
 +
@@ -5902,6 +6688,8 @@ index 0000000..57e5ff9
 +// translateForDisplay 把要顯示的字串換成中文 (trim 後精確比對)。
 +// 表為空或查無對應時回傳原字串。引擎邏輯字串不受影響 (本函式只在繪字時呼叫)。
 +func translateForDisplay(text string) string {
++	langLock.RLock()
++	defer langLock.RUnlock()
 +	overrideOnce.Do(loadOverrideTable)
 +	if len(overrideTable) == 0 {
 +		return text
@@ -6752,3 +7540,1379 @@ index 0000000..c30cddd
 +package main
 +import ("fmt";"github.com/kazzmir/master-of-magic/lib/font")
 +func main(){ for _,k:=range []string{"%v GP","%v MP","%vGP","%vMP"}{ fmt.Printf("%q → %q → %s\n",k,font.TranslateFormat(k),fmt.Sprintf(font.TranslateFormat(k),3)) } }
+diff --git a/game/magic/settings/language_test.go b/game/magic/settings/language_test.go
+new file mode 100644
+index 0000000..98a9277
+--- /dev/null
++++ b/game/magic/settings/language_test.go
+@@ -0,0 +1,36 @@
++package settings
++
++import (
++	"github.com/kazzmir/master-of-magic/game/magic/util"
++	"github.com/kazzmir/master-of-magic/lib/font"
++	"github.com/kazzmir/master-of-magic/lib/lbx"
++	"image"
++	"os"
++	"testing"
++)
++
++func TestLanguageToggle(t *testing.T) {
++	path := os.Getenv("MOM_TEST_DATA")
++	if path == "" {
++		t.Skip("set MOM_TEST_DATA to a local LBX directory")
++	}
++	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
++	t.Setenv("HOME", t.TempDir())
++	t.Setenv("AppData", t.TempDir())
++	cache := lbx.CacheFromPath(path)
++	images := util.MakeImageCache(cache)
++	group, _ := MakeSettingsUI(cache, &images, nil)
++	for _, button := range group.Elements[5] {
++		if !image.Pt(180, 51).In(button.Rect) || button.LeftClick == nil {
++			continue
++		}
++		for _, want := range []string{"新游戏", "ニューゲーム", "New Game", "新遊戲"} {
++			button.LeftClick(button)
++			if got := font.TranslateFormat("New Game"); got != want {
++				t.Fatalf("got %q, want %q", got, want)
++			}
++		}
++		return
++	}
++	t.Fatal("missing language button next to volume control")
++}
+diff --git a/game/magic/setup/new_game_help_test.go b/game/magic/setup/new_game_help_test.go
+new file mode 100644
+index 0000000..45916da
+--- /dev/null
++++ b/game/magic/setup/new_game_help_test.go
+@@ -0,0 +1,108 @@
++package setup
++
++import (
++	"image"
++	"os"
++	"testing"
++
++	uilib "github.com/kazzmir/master-of-magic/game/magic/ui"
++	"github.com/kazzmir/master-of-magic/lib/lbx"
++)
++
++// Use the same resources as the game. Do not substitute mock button sizes.
++func TestNewGameHelpWizards(t *testing.T) {
++	path := os.Getenv("MOM_TEST_DATA")
++	if path == "" {
++		t.Skip("set MOM_TEST_DATA to a local LBX directory")
++	}
++	screen := MakeNewWizardScreen(lbx.CacheFromPath(path))
++	buttons := screen.UI.GetHighestLayer()
++	if len(buttons) != 15 {
++		t.Fatal("missing wizard buttons")
++	}
++	for i, button := range buttons {
++		name := "Custom"
++		if i < 14 {
++			name = screen.WizardSlots[i].Name
++		}
++		if len(screen.Help.GetEntriesByName(name)) == 0 {
++			t.Errorf("missing source for %s", name)
++			continue
++		}
++		if button.RightClick == nil {
++			t.Errorf("no help for %s", name)
++			continue
++		}
++		button.RightClick(button)
++		layer := screen.UI.GetHighestLayer()
++		if len(layer) != 1 || layer[0].LeftClick == nil {
++			t.Fatalf("missing scroll for %s", name)
++		}
++		layer[0].LeftClick(layer[0])
++		for range 10 {
++			screen.Update()
++		}
++		if screen.State != NewWizardScreenStateSelectWizard || screen.UI.GetHighestLayer()[i] != button {
++			t.Fatal("unexpected wizard selection")
++		}
++	}
++}
++
++func TestNewGameHelp(t *testing.T) {
++	path := os.Getenv("MOM_TEST_DATA")
++	if path == "" {
++		t.Skip("set MOM_TEST_DATA to a local LBX directory")
++	}
++	cache := lbx.CacheFromPath(path)
++	if cache == nil {
++		t.Fatal("missing LBX data")
++	}
++	for _, tc := range []struct {
++		name string
++		y    int
++	}{
++		{"difficulty", 45}, {"opponents", 72}, {"land", 99}, {"magic", 126},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			s := MakeNewGameScreen(cache)
++			initial := s.Settings
++			at := func(x, y int) *uilib.UIElement {
++				for _, e := range s.UI.GetHighestLayer() {
++					if image.Pt(x, y).In(e.Rect) {
++						return e
++					}
++				}
++				return nil
++			}
++			if gap := at(270, 61); gap != nil && gap.RightClick != nil {
++				t.Fatal("gap triggers help")
++			}
++			for _, x := range []int{270, 200} {
++				e := at(x, tc.y)
++				if e == nil || e.Tooltip == nil {
++					t.Fatal("missing short hover")
++				}
++				if e == nil || e.RightClick == nil {
++					t.Fatalf("no right click at %d,%d", x, tc.y)
++				}
++				e.RightClick(e)
++				dialog := at(x, tc.y)
++				if dialog == nil || dialog.Layer <= e.Layer || dialog.LeftClick == nil {
++					t.Fatal("missing modal help")
++				}
++				dialog.LeftClick(dialog)
++				for range 10 {
++					s.Update()
++				}
++				if at(x, tc.y) != e || s.Settings != initial || s.State != NewGameStateRunning {
++					t.Fatal("dismissal changed selection or left modal active")
++				}
++			}
++			button := at(270, tc.y)
++			button.LeftClick(button)
++			if s.Settings == initial {
++				t.Fatal("left click no longer changes value")
++			}
++		})
++	}
++}
+diff --git a/game/magic/ui/pages_test.go b/game/magic/ui/pages_test.go
+new file mode 100644
+index 0000000..10d3bbb
+--- /dev/null
++++ b/game/magic/ui/pages_test.go
+@@ -0,0 +1,105 @@
++package ui
++
++import (
++	"github.com/kazzmir/master-of-magic/lib/font"
++	"image"
++	"os"
++	"strings"
++	"testing"
++
++	"github.com/kazzmir/master-of-magic/game/magic/help"
++	"github.com/kazzmir/master-of-magic/game/magic/util"
++	"github.com/kazzmir/master-of-magic/lib/lbx"
++)
++
++func TestHelpPagesKeepAllLines(t *testing.T) {
++	for n := 0; n <= 17; n++ {
++		lines := strings.Fields(strings.Repeat("one two three ", n))
++		pages := splitHelpPages("Heading", lines, 5)
++		var got []string
++		for _, page := range pages {
++			if len(page.lines) > 5 || page.title != "Heading" {
++				t.Fatal("overflow or missing heading")
++			}
++			got = append(got, page.lines...)
++		}
++		if strings.Join(got, " ") != strings.Join(lines, " ") {
++			t.Fatal("text changed across pages")
++		}
++	}
++}
++
++func TestHelpPages(t *testing.T) {
++	path := os.Getenv("MOM_TEST_DATA")
++	if path == "" {
++		t.Skip("set MOM_TEST_DATA to a local LBX directory")
++	}
++	cache := lbx.CacheFromPath(path)
++	images := util.MakeImageCache(cache)
++	ui := &UI{}
++	ui.SetElementsFromArray(nil)
++	dialog := MakeHelpElement(ui, cache, &images, help.HelpEntry{Headline: "HIGH ELF TOWNSFOLK", Text: strings.Repeat("Long text. ", 100)})
++	if dialog == nil || dialog.Scroll == nil {
++		t.Fatal("no way to page through a long scroll")
++	}
++	ui.AddElement(dialog)
++	dialog.Scroll(dialog, 0, -1)
++	dialog.Scroll(dialog, 0, 1)
++	if len(ui.GetHighestLayer()) != 1 {
++		t.Fatal("paging dismissed the scroll")
++	}
++	dialog.LeftClick(dialog)
++	for range 10 {
++		ui.StandardUpdate()
++	}
++	if len(ui.GetHighestLayer()) != 0 {
++		t.Fatal("help remained open")
++	}
++}
++
++func TestHoverLimits(t *testing.T) {
++	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
++	prev := font.Language()
++	defer font.SelectLanguage(prev)
++	bounds := image.Rect(6, 6, 954, 594)
++	for _, p := range []image.Point{{0, 0}, {959, 0}, {0, 599}, {959, 599}, {480, 300}} {
++		b := tipBox(bounds, p, 418, 56)
++		if !b.In(bounds) || p.In(b) {
++			t.Fatal(p, b)
++		}
++	}
++	for _, id := range []string{"zh-TW", "zh-CN", "ja", "en"} {
++		font.SelectLanguage(id)
++		for _, key := range strings.Fields("setup.difficulty setup.opponents setup.land setup.magic stat.melee stat.range stat.armor stat.resistance stat.hits elves") {
++			s, _ := Brief(key)(nil)
++			if strings.HasPrefix(s, "tip.") || s == "" {
++				t.Fatal(id, key)
++			}
++			if strings.HasPrefix(key, "stat.") {
++				s = "123  " + s
++			}
++			for _, r := range s {
++				f := tipFace(r)
++				if f == nil {
++					t.Fatal(id)
++				}
++				if _, ok := f.GlyphAdvance(r); !ok {
++					t.Errorf("%s missing %c", id, r)
++				}
++			}
++			lines := tipLines(s, 396)
++			if len(lines) > 2 || strings.HasSuffix(lines[len(lines)-1], "...") {
++				t.Error(id, key, lines)
++			}
++		}
++		lines := tipLines(strings.Repeat("long text 測試 ", 100), 396)
++		if len(lines) != 2 || !strings.HasSuffix(lines[1], "...") {
++			t.Error(lines)
++		}
++		for _, l := range lines {
++			if tipText(nil, l, 0, 0) > 396 {
++				t.Error(l)
++			}
++		}
++	}
++}
+diff --git a/game/magic/unitview/stat_help_test.go b/game/magic/unitview/stat_help_test.go
+new file mode 100644
+index 0000000..2bbb210
+--- /dev/null
++++ b/game/magic/unitview/stat_help_test.go
+@@ -0,0 +1,55 @@
++package unitview
++
++import (
++	"os"
++	"testing"
++
++	"github.com/kazzmir/master-of-magic/game/magic/data"
++	uilib "github.com/kazzmir/master-of-magic/game/magic/ui"
++	"github.com/kazzmir/master-of-magic/game/magic/units"
++	"github.com/kazzmir/master-of-magic/lib/lbx"
++)
++
++func TestUnitStatHelp(t *testing.T) {
++	path := os.Getenv("MOM_TEST_DATA")
++	if path == "" {
++		t.Skip("set MOM_TEST_DATA to a local LBX directory")
++	}
++	cache := lbx.CacheFromPath(path)
++	if cache == nil {
++		t.Fatal("missing LBX data")
++	}
++	ui := &uilib.UI{}
++	unit := units.MakeOverworldUnit(units.HighMenSpearmen, 0, 0, data.PlaneArcanus)
++	group := MakeGenericContextMenu(cache, ui, unit, "", func() { t.Fatal("disbanded") })
++	ui.AddGroup(group)
++	rows := 0
++	for _, e := range group.Elements[1] {
++		if e.Tooltip == nil {
++			continue
++		}
++		rows++
++		if tip, _ := e.Tooltip(e); len([]rune(tip)) < 5 {
++			t.Errorf("numeric only: %q", tip)
++		}
++		if e.RightClick == nil {
++			t.Errorf("no help for stat %d", rows)
++			continue
++		}
++		e.RightClick(e)
++		modal := group.Elements[2]
++		if len(modal) != 1 || modal[0].LeftClick == nil {
++			t.Fatal("no dismissible help")
++		}
++		modal[0].LeftClick(modal[0])
++		for range 10 {
++			ui.StandardUpdate()
++		}
++		if len(group.Elements[2]) != 0 || len(ui.Groups) != 1 {
++			t.Fatal("dismissal did not restore unit view")
++		}
++	}
++	if rows != 5 {
++		t.Fatalf("got %d stat rows", rows)
++	}
++}
+diff --git a/lib/font/language.go b/lib/font/language.go
+new file mode 100644
+index 0000000..d02690e
+--- /dev/null
++++ b/lib/font/language.go
+@@ -0,0 +1,103 @@
++package font
++
++import (
++	"log"
++	"os"
++	"path/filepath"
++	"strings"
++	"sync"
++)
++
++var languages = []string{"zh-TW", "zh-CN", "ja", "en"}
++var language = "zh-TW"
++var langLock sync.RWMutex
++
++var browserLoad func() string
++var browserSave func(string)
++
++func Language() string {
++	langLock.RLock()
++	defer langLock.RUnlock()
++	return language
++}
++
++func languagePath() string {
++	base, err := os.UserConfigDir()
++	if err != nil {
++		return ""
++	}
++	return filepath.Join(base, "master-of-magic-cht", "language")
++}
++
++func LoadLanguage() {
++	if browserLoad != nil {
++		setLanguage(browserLoad())
++		return
++	}
++	raw, err := os.ReadFile(languagePath())
++	if err == nil {
++		setLanguage(strings.TrimSpace(string(raw)))
++	}
++}
++
++// Call on the game update thread, before the next draw.
++func setLanguage(next string) {
++	for _, id := range languages {
++		if id != next {
++			continue
++		}
++		langLock.Lock()
++		defer langLock.Unlock()
++		if language == id {
++			return
++		}
++		language = id
++		overrideTable = map[string]string{}
++		overrideOnce = sync.Once{}
++		cjkMu.Lock()
++		defer cjkMu.Unlock()
++		clear(cjkFaces)
++		clear(cjkCache)
++		clear(cjkAdv)
++		cjkFont = nil
++		cjkOnce = sync.Once{}
++		return
++	}
++}
++
++func NextLanguage() {
++	current := Language()
++	for i, id := range languages {
++		if current != id {
++			continue
++		}
++		SelectLanguage(languages[(i+1)%len(languages)])
++		return
++	}
++}
++
++func SelectLanguage(next string) {
++	if Language() == next {
++		return
++	}
++	setLanguage(next)
++	if Language() != next {
++		return
++	}
++	if browserSave != nil {
++		browserSave(next)
++		return
++	}
++	path := languagePath()
++	if path == "" {
++		log.Print("No configuration directory")
++		return
++	}
++	err := os.MkdirAll(filepath.Dir(path), 0755)
++	if err == nil {
++		err = os.WriteFile(path, []byte(next+"\n"), 0600)
++	}
++	if err != nil {
++		log.Printf("Cannot save language: %v", err)
++	}
++}
+diff --git a/lib/font/language_test.go b/lib/font/language_test.go
+new file mode 100644
+index 0000000..cc5ed26
+--- /dev/null
++++ b/lib/font/language_test.go
+@@ -0,0 +1,69 @@
++package font
++
++import (
++	"golang.org/x/image/font/sfnt"
++	"os"
++	"strings"
++	"testing"
++)
++
++func TestLanguageCatalog(t *testing.T) {
++	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
++	t.Setenv("HOME", t.TempDir())
++	t.Setenv("AppData", t.TempDir())
++	t.Setenv("MOM_CHT_STRINGS", "")
++	defer setLanguage("zh-TW")
++	for _, id := range languages {
++		setLanguage(id)
++		if id == "ja" {
++			for _, k := range []string{"Recruit", "Regular", "Veteran", "Elite", "Ultra Elite", "Champion", "Hero", "Myrmidon", "Captain", "Commander", "Lord", "Grand Lord", "Super Hero", "Demigod", "%v (%v ep)"} {
++				if TranslateFormat(k) == k {
++					t.Errorf("missing ja: %s", k)
++				}
++			}
++		}
++		for _, k := range []string{"help.setup.difficulty", "help.setup.opponents", "help.setup.land", "help.setup.magic", "help.stat.melee", "help.stat.range", "help.stat.armor", "help.stat.resistance", "help.stat.hits"} {
++			v := TranslateFormat(k)
++			if v == k || v == "" {
++				t.Fatalf("missing %s %s", id, k)
++			}
++			if id != "en" && v[0] < 128 {
++				t.Fatalf("unexpected fallback %s %s", id, k)
++			}
++			if id != "en" {
++				cjkOnce.Do(loadCJKFont)
++				for _, r := range v {
++					if r < 128 {
++						continue
++					}
++					idx, err := cjkFont.GlyphIndex(&sfnt.Buffer{}, r)
++					if idx == 0 || err != nil {
++						t.Errorf("missing %s %c", id, r)
++					}
++				}
++			}
++		}
++		if id == "en" && TranslateFormat("New Game") != "New Game" {
++			t.Fatal("stale translation")
++		}
++		if !strings.Contains(TranslateFormat("help.setup.land"), "150") {
++			t.Fatal("wrong map sizes")
++		}
++	}
++	NextLanguage()
++	if Language() != "zh-TW" {
++		t.Fatal("cycle")
++	}
++	setLanguage("ja")
++	LoadLanguage()
++	if Language() != "zh-TW" {
++		t.Fatal("language was not restored")
++	}
++	if err := os.WriteFile(languagePath(), []byte("../invalid"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	LoadLanguage()
++	if Language() != "zh-TW" {
++		t.Fatal("invalid setting accepted")
++	}
++}
+diff --git a/game/magic/toolbar.go b/game/magic/toolbar.go
+new file mode 100644
+index 0000000..c95165c
+--- /dev/null
++++ b/game/magic/toolbar.go
+@@ -0,0 +1,169 @@
++package main
++
++import (
++	"github.com/hajimehoshi/ebiten/v2"
++	"github.com/hajimehoshi/ebiten/v2/inpututil"
++	"github.com/hajimehoshi/ebiten/v2/text"
++	"github.com/hajimehoshi/ebiten/v2/vector"
++	"github.com/kazzmir/master-of-magic/game/magic/data"
++	"github.com/kazzmir/master-of-magic/game/magic/scale"
++	"github.com/kazzmir/master-of-magic/lib/font"
++	xfont "golang.org/x/image/font"
++	"image"
++	"image/color"
++	"log"
++)
++
++const toolbarHeight = 36
++
++var toolbarLanguages = []struct{ id, name string }{
++	{"zh-TW", "繁體中文"}, {"zh-CN", "简体中文"}, {"ja", "日本語"}, {"en", "English"},
++}
++var toolbarButtons = []image.Rectangle{
++	image.Rect(8, 5, 148, 31), image.Rect(154, 5, 286, 31), image.Rect(292, 5, 372, 31), image.Rect(378, 5, 450, 31),
++	image.Rect(456, 5, 564, 31),
++}
++
++type desktopToolbar struct {
++	open, pointer, captured bool
++	faces                   map[string]xfont.Face
++}
++
++func languageRow(i int) image.Rectangle {
++	b := toolbarButtons[1]
++	y := toolbarHeight + 30*i
++	return image.Rect(b.Min.X, y, b.Max.X, y+30)
++}
++
++func (bar *desktopToolbar) click(p image.Point) {
++	if bar.open {
++		bar.open = false
++		for i, lang := range toolbarLanguages {
++			if p.In(languageRow(i)) {
++				font.SelectLanguage(lang.id)
++				return
++			}
++		}
++		return
++	}
++	for i, b := range toolbarButtons {
++		if !p.In(b) {
++			continue
++		}
++		switch i {
++		case 0:
++			ebiten.SetFullscreen(!ebiten.IsFullscreen())
++		case 1:
++			bar.open = true
++		case 2:
++			data.Settings.DosAspect = !data.Settings.DosAspect
++		case 4:
++			scale.HD = !scale.HD
++		case 3:
++			if crtShader != nil {
++				data.Settings.CrtShader = !data.Settings.CrtShader
++			}
++		}
++	}
++}
++
++func (bar *desktopToolbar) update() bool {
++	p := image.Pt(ebiten.CursorPosition())
++	left := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft)
++	right := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight)
++	over := p.Y >= 0 && p.Y < toolbarHeight
++	if inpututil.IsKeyJustPressed(ebiten.KeyF11) {
++		font.NextLanguage()
++		bar.open = false
++	}
++	consumed := bar.open || bar.captured
++	if bar.open && inpututil.IsKeyJustPressed(ebiten.KeyEscape) {
++		bar.open = false
++	} else if (over || bar.open) && (left || right) {
++		if left {
++			bar.click(p)
++		} else {
++			bar.open = false
++		}
++		bar.captured = true
++		consumed = true
++	}
++	if !ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && !ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
++		bar.captured = false
++	}
++	show := over || bar.open
++	if show != bar.pointer {
++		bar.pointer = show
++		mode := ebiten.CursorModeHidden
++		if show {
++			mode = ebiten.CursorModeVisible
++		}
++		ebiten.SetCursorMode(mode)
++	}
++	return consumed
++}
++
++func (bar *desktopToolbar) draw(screen *ebiten.Image) {
++	if bar.faces == nil {
++		bar.faces = make(map[string]xfont.Face)
++		for _, l := range toolbarLanguages {
++			face, err := font.ToolbarFace(l.id)
++			if err != nil {
++				log.Printf("toolbar font: %v", err)
++				continue
++			}
++			bar.faces[l.id] = face
++		}
++	}
++	p := image.Pt(ebiten.CursorPosition())
++	fill := func(r image.Rectangle, c color.RGBA) {
++		vector.DrawFilledRect(screen, float32(r.Min.X), float32(r.Min.Y), float32(r.Dx()), float32(r.Dy()), c, false)
++	}
++	dark := color.RGBA{16, 21, 29, 255}
++	fill(image.Rect(0, 0, screen.Bounds().Dx(), toolbarHeight), dark)
++	button := func(r image.Rectangle, s, id string, on bool) {
++		c := color.RGBA{55, 61, 69, 255}
++		if on {
++			c = color.RGBA{0, 92, 128, 255}
++		}
++		if p.In(r) {
++			c = color.RGBA{18, 116, 153, 255}
++		}
++		fill(r, c)
++		if face := bar.faces[id]; face != nil {
++			w := xfont.MeasureString(face, s).Round()
++			text.Draw(screen, s, face, r.Min.X+(r.Dx()-w)/2, r.Min.Y+r.Dy()/2+6, color.White)
++		}
++	}
++	id := font.Language()
++	full := "Fullscreen"
++	if ebiten.IsFullscreen() {
++		full = "Windowed"
++	}
++	button(toolbarButtons[0], font.TranslateFormat(full), id, ebiten.IsFullscreen())
++	for _, l := range toolbarLanguages {
++		if l.id == id {
++			button(toolbarButtons[1], l.name, id, bar.open)
++		}
++	}
++	for i := 0; i < 4; i++ {
++		fill(image.Rect(268+i, 17+i, 275-i, 18+i), color.RGBA{220, 230, 240, 255})
++	}
++	ratio := "16:10"
++	if data.Settings.DosAspect {
++		ratio = "4:3"
++	}
++	button(toolbarButtons[2], ratio, "en", data.Settings.DosAspect)
++	button(toolbarButtons[3], "CRT", "en", data.Settings.CrtShader)
++	label := "HD: OFF"
++	if scale.HD {
++		label = "HD: ON"
++	}
++	button(toolbarButtons[4], label, "en", scale.HD)
++	if bar.open {
++		fill(languageRow(0).Union(languageRow(len(toolbarLanguages)-1)).Inset(-2), dark)
++		for i, l := range toolbarLanguages {
++			button(languageRow(i), l.name, l.id, l.id == id)
++		}
++	}
++}
+diff --git a/game/magic/toolbar_test.go b/game/magic/toolbar_test.go
+new file mode 100644
+index 0000000..5602248
+--- /dev/null
++++ b/game/magic/toolbar_test.go
+@@ -0,0 +1,90 @@
++package main
++
++import (
++	"github.com/kazzmir/master-of-magic/game/magic/data"
++	"github.com/kazzmir/master-of-magic/game/magic/scale"
++	"github.com/kazzmir/master-of-magic/lib/font"
++	"image"
++	"testing"
++)
++
++func TestToolbarViewport(t *testing.T) {
++	old := data.Settings.DosAspect
++	defer func() { data.Settings.DosAspect = old }()
++	g := new(MagicGame)
++	w, h := scale.Scale2(data.ScreenWidth, data.ScreenHeight)
++	for _, dos := range []bool{false, true} {
++		data.Settings.DosAspect = dos
++		width, height := g.Layout(1280, 850)
++		gameHeight := h
++		if dos {
++			gameHeight = int(float64(h) * data.DosAspectStretch)
++		}
++		if width != w || height <= gameHeight {
++			t.Errorf("DOS=%v: no separate toolbar above %dx%d game, got %dx%d", dos, w, gameHeight, width, height)
++		}
++	}
++}
++
++func TestToolbarInput(t *testing.T) {
++	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
++	old, top, id := data.Settings.DosAspect, scale.ViewportTop, font.Language()
++	defer func() { data.Settings.DosAspect = old; scale.ViewportTop = top; font.SelectLanguage(id) }()
++	scale.ViewportTop = toolbarHeight
++	var bar desktopToolbar
++	for i, l := range toolbarLanguages {
++		bar.click(toolbarButtons[1].Min)
++		if !bar.open {
++			t.Fatal("picker closed")
++		}
++		bar.click(languageRow(i).Min)
++		if bar.open || font.Language() != l.id {
++			t.Fatal(l.id)
++		}
++		face, err := font.ToolbarFace(l.id)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, r := range l.name + font.TranslateFormat("Fullscreen") + font.TranslateFormat("Windowed") {
++			if _, ok := face.GlyphAdvance(r); !ok {
++				t.Errorf("%s missing %c", l.id, r)
++			}
++		}
++		face.Close()
++	}
++	bar.open = true
++	bar.click(image.Pt(600, 300))
++	if bar.open || font.Language() != "en" {
++		t.Fatal("outside click")
++	}
++	for _, dos := range []bool{false, true} {
++		data.Settings.DosAspect = dos
++		_, y := scale.GamePosition(100, toolbarHeight-1)
++		if y >= 0 {
++			t.Fatal("click leaked through toolbar")
++		}
++		_, y = scale.GamePosition(100, toolbarHeight+120)
++		if dos && y != 100 || !dos && y != 120 {
++			t.Fatal(y)
++		}
++		bar.click(toolbarButtons[2].Min)
++		if data.Settings.DosAspect == dos {
++			t.Fatal("aspect toggle")
++		}
++	}
++}
++
++func TestToolbarHD(t *testing.T) {
++	if len(toolbarButtons) < 5 {
++		t.Fatal("no HD button")
++	}
++	old := scale.HD
++	defer func() { scale.HD = old }()
++	var bar desktopToolbar
++	for _, want := range []bool{!old, old} {
++		bar.click(toolbarButtons[4].Min)
++		if scale.HD != want {
++			t.Fatal("HD toggle")
++		}
++	}
++}
+diff --git a/lib/font/language_js.go b/lib/font/language_js.go
+new file mode 100644
+index 0000000..b9cc3e3
+--- /dev/null
++++ b/lib/font/language_js.go
+@@ -0,0 +1,11 @@
++package font
++
++import "syscall/js"
++
++func init() {
++	read, save := js.Global().Get("momRead"), js.Global().Get("momStore")
++	if read.Type() == js.TypeFunction && save.Type() == js.TypeFunction {
++		browserLoad = func() string { return read.Invoke("language").String() }
++		browserSave = func(id string) { save.Invoke("language", id) }
++	}
++}
+diff --git a/lib/system/fs_js.go b/lib/system/fs_js.go
+index a992aee..0f7d5a0 100644
+--- a/lib/system/fs_js.go
++++ b/lib/system/fs_js.go
+@@ -1,62 +1,82 @@
+ //go:build js
++
+ package system
+
+ import (
+-    "syscall/js"
+-    "bytes"
+-    "io"
++	"bytes"
++	"encoding/base64"
++	"fmt"
++	"io"
++	"syscall/js"
+ )
+
+ type JsFS struct {
+-    *FS
++	*FS
+ }
+
+ func (fs *JsFS) MaybeDownload(path string) {
+-    file, err := fs.Open(path)
+-    if err != nil {
+-        return
+-    }
+-
+-    var data bytes.Buffer
+-    io.Copy(&data, file)
+-
+-    file.Close()
+-
+-    // Create Uint8Array
+-    uint8Array := js.Global().Get("Uint8Array").New(data.Len())
+-    if uint8Array.IsUndefined() || uint8Array.IsNull() {
+-        return
+-    }
+-    js.CopyBytesToJS(uint8Array, data.Bytes())
+-
+-    // Create Blob
+-    blob := js.Global().Get("Blob").New(
+-        []any{uint8Array},
+-        map[string]any{"type": "application/octet-stream"},
+-    )
+-
+-    // Create object URL
+-    url := js.Global().Get("URL").Call("createObjectURL", blob)
+-
+-    // Create <a download>
+-    document := js.Global().Get("document")
+-    a := document.Call("createElement", "a")
+-    a.Set("href", url)
+-    a.Set("download", path)
+-
+-    // Trigger download
+-    document.Get("body").Call("appendChild", a)
+-    a.Call("click")
+-    document.Get("body").Call("removeChild", a)
+-
+-    // Cleanup
+-    js.Global().Get("URL").Call("revokeObjectURL", url)
++	file, err := fs.Open(path)
++	if err != nil {
++		return
++	}
++
++	var data bytes.Buffer
++	io.Copy(&data, file)
++
++	file.Close()
++
++	if save := js.Global().Get("momStore"); save.Type() == js.TypeFunction {
++		if save.Invoke(path, base64.StdEncoding.EncodeToString(data.Bytes())).Bool() {
++			return
++		}
++	}
++
++	// Create Uint8Array
++	uint8Array := js.Global().Get("Uint8Array").New(data.Len())
++	if uint8Array.IsUndefined() || uint8Array.IsNull() {
++		return
++	}
++	js.CopyBytesToJS(uint8Array, data.Bytes())
++
++	// Create Blob
++	blob := js.Global().Get("Blob").New(
++		[]any{uint8Array},
++		map[string]any{"type": "application/octet-stream"},
++	)
++
++	// Create object URL
++	url := js.Global().Get("URL").Call("createObjectURL", blob)
++
++	// Create <a download>
++	document := js.Global().Get("document")
++	a := document.Call("createElement", "a")
++	a.Set("href", url)
++	a.Set("download", path)
++
++	// Trigger download
++	document.Get("body").Call("appendChild", a)
++	a.Call("click")
++	document.Get("body").Call("removeChild", a)
++
++	// Cleanup
++	js.Global().Get("URL").Call("revokeObjectURL", url)
+ }
+
+ var _ WriteableFS = (*JsFS)(nil)
+
+ func MakeFS() WriteableFS {
+-    return &JsFS{
+-        FS: NewMemFS(),
+-    }
++	mem := NewMemFS()
++	if read := js.Global().Get("momRead"); read.Type() == js.TypeFunction {
++		for i := 1; i <= 8; i++ {
++			name := fmt.Sprintf("file%d.magic-save", i)
++			raw := read.Invoke(name).String()
++			if raw == "" {
++				continue
++			}
++			if data, err := base64.StdEncoding.DecodeString(raw); err == nil {
++				mem.WriteFile(name, data, 0600)
++			}
++		}
++	}
++	return &JsFS{FS: mem}
+ }
+diff --git a/game/magic/scale/hd.go b/game/magic/scale/hd.go
+new file mode 100644
+index 0000000..02a3689
+--- /dev/null
++++ b/game/magic/scale/hd.go
+@@ -0,0 +1,71 @@
++package scale
++
++import (
++	"image"
++	"runtime"
++	"sync"
++	"weak"
++
++	"github.com/hajimehoshi/ebiten/v2"
++	"github.com/hajimehoshi/ebiten/v2/colorm"
++	"github.com/kazzmir/master-of-magic/lib/xbr"
++)
++
++// Keep logical bounds and collision tests on the original image. Only the
++// desktop scaled draw path may substitute the enhanced texture.
++var HD bool
++
++type variant struct {
++	source image.Image
++	scaled *ebiten.Image
++}
++
++var textures sync.Map // weak.Pointer[ebiten.Image] -> *variant
++
++func NewArtwork(src image.Image) *ebiten.Image {
++	img := ebiten.NewImageFromImage(src)
++	if ViewportTop == 0 {
++		return img
++	}
++	key := weak.Make(img)
++	textures.Store(key, &variant{source: src})
++	runtime.AddCleanup(img, func(k weak.Pointer[ebiten.Image]) { textures.Delete(k) }, key)
++	return img
++}
++
++func enhanced(img *ebiten.Image) *ebiten.Image {
++	entry, ok := textures.Load(weak.Make(img))
++	if !ok {
++		return img
++	}
++	v := entry.(*variant)
++	if v.scaled == nil {
++		v.scaled = ebiten.NewImageFromImage(xbr.ScaleImage(v.source, 3))
++		v.source = nil
++	}
++	return v.scaled
++}
++
++// Substitute the texture after formation, anchoring and camera transforms.
++// The caller retains the original geometry for outlines and hit testing.
++func artwork(img *ebiten.Image, geom ebiten.GeoM) (*ebiten.Image, ebiten.GeoM) {
++	if HD && ScaleAmount == 3 {
++		if high := enhanced(img); high != img {
++			var shrink ebiten.GeoM
++			shrink.Scale(1.0/3, 1.0/3)
++			shrink.Concat(geom)
++			return high, shrink
++		}
++	}
++	return img, geom
++}
++
++func DrawArtwork(dst, src *ebiten.Image, opts ebiten.DrawImageOptions) {
++	src, opts.GeoM = artwork(src, opts.GeoM)
++	dst.DrawImage(src, &opts)
++}
++
++func DrawTinted(dst, src *ebiten.Image, matrix colorm.ColorM, opts colorm.DrawImageOptions) {
++	src, opts.GeoM = artwork(src, opts.GeoM)
++	colorm.DrawImage(dst, src, matrix, &opts)
++}
+diff --git a/game/magic/scale/hd_test.go b/game/magic/scale/hd_test.go
+new file mode 100644
+index 0000000..68b3df1
+--- /dev/null
++++ b/game/magic/scale/hd_test.go
+@@ -0,0 +1,37 @@
++package scale
++
++import (
++	"github.com/hajimehoshi/ebiten/v2"
++	"image"
++	"image/color"
++	"testing"
++)
++
++func TestHDArtwork(t *testing.T) {
++	prev, top := HD, ViewportTop
++	defer func() { HD = prev; ViewportTop = top }()
++	ViewportTop = 36
++	src := image.NewRGBA(image.Rect(0, 0, 12, 10))
++	src.Set(3, 4, color.White)
++	raw := NewArtwork(src)
++	original := raw.Bounds()
++	HD = true
++	high := enhanced(raw)
++	if high.Bounds() != image.Rect(0, 0, 36, 30) || enhanced(raw) != high {
++		t.Fatal("expected cached 3x artwork")
++	}
++	other := ebiten.NewImage(12, 10)
++	if enhanced(other) != other {
++		t.Fatal("non-art layer changed")
++	}
++	var opts ebiten.DrawImageOptions
++	opts.GeoM.Translate(17, 5)
++	old := opts.GeoM
++	dst := ebiten.NewImage(100, 100)
++	for _, HD = range []bool{true, false} {
++		DrawScaled(dst, raw, &opts)
++		if raw.Bounds() != original || opts.GeoM != old {
++			t.Fatal("changed geometry")
++		}
++	}
++}
+diff --git a/game/magic/ui/hover.go b/game/magic/ui/hover.go
+new file mode 100644
+index 0000000..883ed16
+--- /dev/null
++++ b/game/magic/ui/hover.go
+@@ -0,0 +1,132 @@
++package ui
++
++import (
++	"image"
++	"image/color"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/hajimehoshi/ebiten/v2"
++	"github.com/hajimehoshi/ebiten/v2/text"
++	"github.com/hajimehoshi/ebiten/v2/vector"
++	"github.com/kazzmir/master-of-magic/game/magic/scale"
++	"github.com/kazzmir/master-of-magic/lib/font"
++	xfont "golang.org/x/image/font"
++)
++
++// A nil legacy font requests the compact, mixed-script tooltip renderer.
++func Brief(key string) UIToolTipFunc {
++	return func(*UIElement) (string, *font.Font) { return font.TranslateFormat("tip." + key), nil }
++}
++
++var tipFaces = map[string]xfont.Face{}
++
++func tipFace(r rune) xfont.Face {
++	id := font.Language()
++	if r < 128 {
++		id = "en"
++	}
++	if f := tipFaces[id]; f != nil {
++		return f
++	}
++	f, err := font.ToolbarFace(id)
++	if err != nil {
++		return nil
++	}
++	tipFaces[id] = f
++	return f
++}
++
++func tipText(dst *ebiten.Image, s string, x, y int) int {
++	start := x
++	for _, r := range s {
++		f := tipFace(r)
++		if f == nil {
++			continue
++		}
++		if dst != nil {
++			text.Draw(dst, string(r), f, x, y, color.White)
++		}
++		advance, _ := f.GlyphAdvance(r)
++		x += advance.Round()
++	}
++	return x - start
++}
++
++func tipLines(s string, limit int) []string {
++	var lines []string
++	var row []rune
++	width := 0
++	for _, r := range strings.Join(strings.Fields(s), " ") {
++		w := tipText(nil, string(r), 0, 0)
++		if width+w > limit {
++			cut := len(row)
++			if r < 128 && r != ' ' {
++				if j := lastSpace(row); j > 0 {
++					cut = j
++				}
++			}
++			lines = append(lines, strings.TrimSpace(string(row[:cut])))
++			if len(lines) == 2 {
++				tail := []rune(lines[1])
++				for len(tail) > 0 && tipText(nil, string(tail)+"...", 0, 0) > limit {
++					tail = tail[:len(tail)-1]
++				}
++				lines[1] = string(tail) + "..."
++				return lines
++			}
++			row = []rune(strings.TrimSpace(string(row[cut:])))
++			width = tipText(nil, string(row), 0, 0)
++		}
++		if len(row) == 0 && r == ' ' {
++			continue
++		}
++		row = append(row, r)
++		width += w
++	}
++	if len(row) > 0 {
++		lines = append(lines, string(row))
++	}
++	return lines
++}
++
++func tipBox(b image.Rectangle, p image.Point, w, h int) image.Rectangle {
++	x := max(b.Min.X, min(p.X+10, b.Max.X-w))
++	y := p.Y - h - 12
++	if y < b.Min.Y {
++		y = min(p.Y+26, b.Max.Y-h)
++	}
++	return image.Rect(x, y, x+w, y+h)
++}
++
++func (ui *UI) drawBrief(dst *ebiten.Image, tip string) {
++	if ui.Disabled || time.Since(ui.hoverStart) < 300*time.Millisecond || !slices.Contains(ui.GetHighestLayer(), ui.TooltipElement) {
++		return
++	}
++	bounds := dst.Bounds().Inset(6)
++	lines := tipLines(tip, min(396, bounds.Dx()-22))
++	if len(lines) == 0 {
++		return
++	}
++	w := 0
++	for _, s := range lines {
++		w = max(w, tipText(nil, s, 0, 0))
++	}
++	box := tipBox(bounds, ui.TooltipPosition.Mul(int(scale.ScaleAmount)), w+22, len(lines)*22+12)
++	for i, c := range []color.RGBA{{212, 175, 104, 255}, {16, 23, 36, 255}} {
++		b := box.Inset(i * 2)
++		vector.DrawFilledRect(dst, float32(b.Min.X), float32(b.Min.Y), float32(b.Dx()), float32(b.Dy()), c, false)
++	}
++	for i, s := range lines {
++		tipText(dst, s, box.Min.X+11, box.Min.Y+23+i*22)
++	}
++}
++func lastSpace(row []rune) int {
++	for i, c := range slices.Backward(row) {
++		if c == ' ' {
++			return i
++		}
++	}
++	return -1
++}
+diff --git a/game/magic/scale/export_test.go b/game/magic/scale/export_test.go
+new file mode 100644
+index 0000000..a48ac4b
+--- /dev/null
++++ b/game/magic/scale/export_test.go
+@@ -0,0 +1,3 @@
++package scale
++
++var EnhancedForTest = enhanced
+diff --git a/game/magic/scale/terrain_test.go b/game/magic/scale/terrain_test.go
+new file mode 100644
+index 0000000..2ed294d
+--- /dev/null
++++ b/game/magic/scale/terrain_test.go
+@@ -0,0 +1,29 @@
++package scale_test
++
++import (
++	"github.com/kazzmir/master-of-magic/game/magic/maplib"
++	"github.com/kazzmir/master-of-magic/game/magic/scale"
++	"github.com/kazzmir/master-of-magic/game/magic/terrain"
++	"image"
++	"testing"
++)
++
++func TestHDTerrainFrames(t *testing.T) {
++	old := scale.ViewportTop
++	defer func() { scale.ViewportTop = old }()
++	scale.ViewportTop = 36
++	b := image.Rect(0, 0, 20, 18)
++	tile := terrain.TerrainTile{Images: []image.Image{image.NewRGBA(b), image.NewRGBA(b)}}
++	m := maplib.Map{Map: &terrain.Map{Terrain: [][]int{{0}}}, Data: &terrain.TerrainData{Tiles: []terrain.TerrainTile{tile}}}
++	m.ResetCache()
++	a, _ := m.GetTileImage(0, 0, 0)
++	c, _ := m.GetTileImage(0, 0, 1)
++	again, _ := m.GetTileImage(0, 0, 2)
++	if a == c || a != again || a.Bounds() != b {
++		t.Fatal("terrain frame cache")
++	}
++	ha, hc := scale.EnhancedForTest(a), scale.EnhancedForTest(c)
++	if ha == hc || ha.Bounds() != image.Rect(0, 0, 60, 54) || hc.Bounds() != ha.Bounds() {
++		t.Fatal("missing HD terrain frames", ha.Bounds(), hc.Bounds())
++	}
++}
+diff --git a/game/magic/unitview/combat.go b/game/magic/unitview/combat.go
+index bea3b1e..ed6b44e 100644
+--- a/game/magic/unitview/combat.go
++++ b/game/magic/unitview/combat.go
+@@ -134,10 +134,10 @@ func RenderCombatSemiInvisible(screen *ebiten.Image, use *ebiten.Image, options
+
+         if i >= count && lostColor != nil {
+             dyingOptions.GeoM = greyOptions.GeoM
+-            colorm.DrawImage(screen, use, *lostColor, &dyingOptions)
++            scale.DrawTinted(screen, use, *lostColor, dyingOptions)
+         } else if i < count {
+             // screen.DrawImage(use, &options)
+-            colorm.DrawImage(screen, use, greyScale, &greyOptions)
++            scale.DrawTinted(screen, use, greyScale, greyOptions)
+         }
+     }
+ }
+@@ -166,9 +166,9 @@ func RenderCombatUnitGrey(screen *ebiten.Image, use *ebiten.Image, options ebite
+         // screen.DrawImage(use, &options)
+         if i >= count && lostColor != nil {
+             dyingOptions.GeoM = greyOptions.GeoM
+-            colorm.DrawImage(screen, use, *lostColor, &dyingOptions)
++            scale.DrawTinted(screen, use, *lostColor, dyingOptions)
+         } else if i < count {
+-            colorm.DrawImage(screen, use, greyScale, &greyOptions)
++            scale.DrawTinted(screen, use, greyScale, greyOptions)
+             if enchantment != data.UnitEnchantmentNone {
+                 util.DrawOutline(screen, imageCache, use, greyOptions.GeoM, options.ColorScale, timeCounter/10, enchantment.Color())
+             }
+@@ -204,9 +204,9 @@ func RenderCombatUnit(screen *ebiten.Image, use *ebiten.Image, options ebiten.Dr
+         // draw the rest of the units in the dying color
+         if i >= count && lostColor != nil {
+             dyingOptions.GeoM = options.GeoM
+-            colorm.DrawImage(screen, use, *lostColor, &dyingOptions)
++            scale.DrawTinted(screen, use, *lostColor, dyingOptions)
+         } else if i < count {
+-            screen.DrawImage(use, &options)
++            scale.DrawArtwork(screen, use, options)
+             if enchantment != data.UnitEnchantmentNone {
+                 util.DrawOutline(screen, imageCache, use, options.GeoM, options.ColorScale, timeCounter/10, enchantment.Color())
+             }
+@@ -219,7 +219,7 @@ func RenderCombatTile(screen *ebiten.Image, imageCache *util.ImageCache, options
+     grass, err := imageCache.GetImage("cmbgrass.lbx", 0, 0)
+     if err == nil {
+         options.GeoM.Translate(-float64(grass.Bounds().Dx() / 2), -float64(grass.Bounds().Dy() / 2))
+-        screen.DrawImage(grass, scale.ScaleOptions(options))
++        scale.DrawScaled(screen, grass, &options)
+     }
+ }
+
+diff --git a/game/magic/unitview/unit_hd_test.go b/game/magic/unitview/unit_hd_test.go
+new file mode 100644
+index 0000000..3de98ba
+--- /dev/null
++++ b/game/magic/unitview/unit_hd_test.go
+@@ -0,0 +1,85 @@
++package unitview
++
++import (
++	"bytes"
++	"fmt"
++	"image"
++	"image/color"
++	"os"
++	"testing"
++
++	"github.com/hajimehoshi/ebiten/v2"
++	"github.com/hajimehoshi/ebiten/v2/colorm"
++	"github.com/kazzmir/master-of-magic/game/magic/data"
++	"github.com/kazzmir/master-of-magic/game/magic/scale"
++)
++
++type unitPixels struct{ err error }
++
++func (*unitPixels) Layout(int, int) (int, int) { return 120, 120 }
++func (p *unitPixels) Update() error {
++	if p.err != nil {
++		return ebiten.Termination
++	}
++	return nil
++}
++func (p *unitPixels) Draw(dst *ebiten.Image) {
++	src := image.NewRGBA(image.Rect(0, 0, 16, 18))
++	for y := 3; y < 15; y++ {
++		for x := 2; x < y; x++ {
++			src.Set(x, y, color.RGBA{180, 90, 60, 255})
++		}
++	}
++	sprite := scale.NewArtwork(src)
++	var opts ebiten.DrawImageOptions
++	opts.GeoM.Translate(20, 25)
++	var matrix colorm.ColorM
++	for _, mode := range []string{"normal", "grey", "invisible", "lost"} {
++		render := func(hd bool) []byte {
++			scale.HD = hd
++			dst.Clear()
++			switch mode {
++			case "normal":
++				RenderCombatUnit(dst, sprite, opts, 1, 0, nil, data.UnitEnchantmentNone, 0, nil)
++			case "grey":
++				RenderCombatUnitGrey(dst, sprite, opts, 1, 0, nil, data.UnitEnchantmentNone, 0, nil)
++			case "invisible":
++				RenderCombatSemiInvisible(dst, sprite, opts, 1, 0, nil, 0, nil)
++			case "lost":
++				RenderCombatUnit(dst, sprite, opts, 0, 1, &matrix, data.UnitEnchantmentNone, 0, nil)
++			}
++			b := make([]byte, 120*120*4)
++			dst.ReadPixels(b)
++			return b
++		}
++		a, h, b := render(false), render(true), render(false)
++		if bytes.Equal(a, h) || !bytes.Equal(a, b) {
++			p.err = fmt.Errorf("%s: HD missing or toggle not reversible", mode)
++			return
++		}
++		for _, img := range [][]byte{a, h} {
++			if img[(69*120+51)*4+3] == 0 || img[(88*120+51)*4+3] != 0 {
++				p.err = fmt.Errorf("%s: misplaced sprite", mode)
++				return
++			}
++		}
++	}
++	p.err = ebiten.Termination
++}
++
++// Run separately because Ebitengine only permits one game loop per process.
++func TestHDUnitPixels(t *testing.T) {
++	if os.Getenv("MOM_GPU_TEST") != "1" {
++		t.Skip("set MOM_GPU_TEST=1 in a separate test process")
++	}
++	top, hd := scale.ViewportTop, scale.HD
++	defer func() { scale.ViewportTop = top; scale.HD = hd }()
++	scale.ViewportTop = 36
++	p := new(unitPixels)
++	if err := ebiten.RunGame(p); err != nil {
++		t.Fatal(err)
++	}
++	if p.err != ebiten.Termination {
++		t.Fatal(p.err)
++	}
++}

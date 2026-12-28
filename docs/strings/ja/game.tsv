@@ -1,0 +1,152 @@
+source	ja	note
+Nomad	遊牧民	game
+Orc	オーク	game
+Troll	トロール	game
+Barbarian	蛮族	game
+Dark Elf	ダークエルフ	game
+Draconian	竜人	game
+Dwarf	ドワーフ	game
+Gnoll	ノール	game
+Halfling	ハーフリング	game
+High Elf	ハイエルフ	game
+Klackon	クラックオン	game
+Fantastic	幻想種	game
+Skeletons	スケルトン	game
+High elf cities receive 1/2 power/population, grow very slowly (-20 people/turn), and cannot build Parthenons or Maritime Guilds.	ハイエルフの都市は人口一人につき魔力を 1/2 生み出します。人口の増加は毎ターン 20 人少なくなります。大神殿と海事ギルドは建設できません。	game
+2 food and 1/2 production/farmer	農民一人につき食料 2、生産力 1/2。	game
+2 production/worker	労働者一人につき生産力 2。	game
+Produce nothing and cannot be taxed	生産には加わらず、税も納めません。	game
+Swordsmen	剣兵	game
+Spearmen	槍兵	game
+Bowmen	弓兵	game
+Cavalry	騎兵	game
+Calvary	騎兵	game
+Halberdiers	斧槍兵	game
+Pikemen	長槍兵	game
+Settlers	開拓者	game
+Engineers	工兵	game
+Magicians	魔法兵	game
+Priests	神官	game
+Shamans	呪術師	game
+Shaman	呪術師	game
+Catapult	投石機	game
+Slingers	投石兵	game
+Longbowmen	長弓兵	game
+Javelineers	投槍兵	game
+Horsebowmen	弓騎兵	game
+Berserkers	狂戦士	game
+Nightblades	暗殺者	game
+Wolf Riders	狼騎兵	game
+Warlocks	妖術師	game
+Hammerhands	重鎚兵	game
+Steam Cannon	蒸気砲	game
+Stag Beetle	巨大クワガタ	game
+Doom Drake	破滅の竜	game
+Golem	ゴーレム	game
+Air Ship	飛行船	game
+Paladins	聖騎士	game
+Rangers	レンジャー	game
+Centaurs	ケンタウロス	game
+Manticores	マンティコア	game
+Minotaurs	ミノタウロス	game
+WereWolves	人狼	game
+War Trolls	戦闘トロール	game
+Wyvern Riders	飛竜騎兵	game
+Nightmares	ナイトメア	game
+War Mammoths	戦闘マンモス	game
+Dragon Turtle	竜亀	game
+Griffins	グリフォン	game
+Pegasai	天馬	game
+Demon	悪魔	game
+Zombies	ゾンビ	game
+Galley	ガレー船	game
+Trireme	三段櫂船	game
+Warship	軍艦	game
+ElvenLord	エルフの領主	game
+Additional Power:	追加魔力:	game
+Alliance	同盟	game
+Allows	建設可能	game
+Arcanus	アルカナス	game
+Arcanus Plane	アルカナス界	game
+Army Strength	兵力	game
+Building Maintenance	建物維持費	game
+Buy	購入	game
+Casting	詠唱	game
+Casting:	詠唱:	game
+Casting Skill:	詠唱力:	game
+Charges	使用回数	game
+Choose a new spell to research	次に研究する呪文を選んでください	game
+Cartographer	世界地図	game
+Close	閉じる	game
+Current Status Of Wizards	魔術師の状況	game
+Dismiss	解雇	game
+Earthquake!	地震発生！	game
+Exchange spells	呪文交換	game
+Food	食料	game
+Forget It	やめる	game
+Gold	金貨	game
+Gold Bonus	収入補正	game
+Good bye	さようなら	game
+Good Bye	さようなら	game
+Heroes	英雄	game
+Hire	雇用	game
+Instant	即時	game
+Magic Power	魔力	game
+Magic Reserve:	マナ残量:	game
+Maintenance	維持費	game
+Mana:	マナ:	game
+Maximum Pop	最大人口	game
+More	次へ	game
+Moves	移動力	game
+Myrror	ミロール	game
+Myrror Plane	ミロール界	game
+Name	名前	game
+New Outpost Founded	前哨地を建設しました	game
+Nightshade	ナイトシェード	game
+No Spell	呪文なし	game
+Offer Tribute	貢ぎ物を贈る	game
+Peace Treaty	和平条約	game
+Pop	人口	game
+Power	魔力	game
+Power Base:	基礎魔力:	game
+Prd	生産	game
+Prod Bonus	生産補正	game
+Producing	生産中	game
+Production	生産	game
+Propose Treaty	条約を提案	game
+Race	種族	game
+Range:	射程:	game
+Reject	拒否	game
+Researching:	研究中:	game
+Road	道路	game
+Screen	画面	game
+Select Banner	旗の選択	game
+Select Portrait	肖像の選択	game
+Skill:	技能:	game
+Spell Charges	呪文の使用回数	game
+Spell Research	呪文研究	game
+Spells	呪文	game
+Summon To:	召喚先:	game
+Surveyor	土地調査	game
+Time	時間	game
+Undead	不死	game
+Upkeep	維持費	game
+UPKEEP	維持費	game
+Warped	歪み	game
+Wizard Pact	魔術師協定	game
+Wizard's Name	魔術師の名前	game
+Yes	はい	game
+No	いいえ	game
+You are triumphant	勝利しました	game
+You have been defeated	敗北しました	game
+Your forces have retreated	部隊は撤退しました	game
+New Starting City	最初の都市	game
+Alchemy	錬金術	game
+Warlord	軍閥	game
+Channeler	魔力伝導	game
+Archmage	大魔術師	game
+Artificer	工匠	game
+Conjurer	召喚師	game
+Sage Master	賢者	game
+%v 點數	残り %v 点	game
+選擇%v法術	%vの呪文を選択	game
